@@ -1,0 +1,21 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Assembly-CSharp", "Assembly-CSharp.csproj", "{210c7de7-ff7b-0673-472a-74d9cf7f1c37}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AimingRig", "AimingRig.csproj", "{a1f9798d-4a3a-357c-6215-6c5aada80e14}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{210c7de7-ff7b-0673-472a-74d9cf7f1c37}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{210c7de7-ff7b-0673-472a-74d9cf7f1c37}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{a1f9798d-4a3a-357c-6215-6c5aada80e14}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{a1f9798d-4a3a-357c-6215-6c5aada80e14}.Debug|Any CPU.Build.0 = Debug|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
