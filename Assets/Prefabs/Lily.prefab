@@ -74,6 +74,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   states:
   - IdlePlayerState
+  - WalkPlayerState
 --- !u!1001 &1625409900557879805
 PrefabInstance:
   m_ObjectHideFlags: 0

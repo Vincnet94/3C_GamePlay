@@ -15,6 +15,8 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
     public EntityState<T> current { get; protected set; }   // 当前有什么状态
     public T entity { get; protected set; } // 谁，Player or Enemy
     
+    public EntityState<T> last { get; protected set; } // 我们要记录上一个状态是什么，我们有时候需要做一些功能时会用到。假如实体现在在空中，你要知道它是因为什么在空中，被人打倒空中了还是自己跳起来在空中了，才好执行下一步去切换不同的状态。
+
     
     // 初始化这个列表和字典
     protected virtual void InitializedStates()
@@ -64,6 +66,36 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
             current.Step(entity);
             // 到这你可能蒙了，但是进入current.Step()看看，它是我们早就实现了的
             // 它被每帧调用，同时在它内部调用了OnStep()函数，而OnStep则是我们在具体的某一个状态中实现的，比如我们已经做出的IdlePlayerState。
+        }
+    }
+    
+     // 我们要切换到什么状态，就用这个泛型函数去切换，在它里面加一层保护，避免传null进去报错
+    public virtual void Change<TState>() where TState : EntityState<T>
+    {
+        var type = typeof(TState);
+        if (m_states.ContainsKey(type))
+        {
+            // 判断状态列表里面有没有这个状态，有就切换，没有就不切换
+            Change(m_states[type]);
+        }
+    }
+    // 真正的切换操作
+    public virtual void Change(EntityState<T> toState)
+    {
+        // 如果这个状态不是空的（这是避免别的地方直接调用的时候出错）且游戏没有暂停
+        if (toState != null && Time.timeScale > 0)
+        {
+            // 如果当前状态不是空的
+            if (current != null)
+            {
+                // 我们需要让当前状态退出
+                current.Exit(entity);
+                // 退出的同时记录下当前的状态
+                last = current;
+            }
+            // 改变状态并进入
+            current = toState;
+            current.Enter(entity);
         }
     }
 }

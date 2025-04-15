@@ -6,11 +6,48 @@ public class PlayerInputManager : MonoBehaviour
     public InputActionAsset actions; // 你可以理解为action的集合，所有的action都在这里，可以通过名称去获取对应的action。
 
     protected InputAction m_movement;
+    
+    protected float m_movementDirectionUnlockTime;  // 设置一个时间，假如按键的时间短于它，那就不让物体移动，不要让物体太鬼畜
 
     // 要捕捉哪些操作
     protected virtual void CacheActions()
     {
         m_movement = actions["Movement"];
+    }
+    
+    // 显然我们要知道移动的话要往哪个方向移动，而且这是一个三维游戏，所以要拿到移动方向的三维向量
+    public virtual Vector3 GetMovementDirection()
+    {
+        if (Time.time < m_movementDirectionUnlockTime)
+        {
+            return Vector3.zero;
+        }
+        
+        // 这是InputAction，我们通过读取值的方式，拿到输入的二维向量，注意x是横向的，y是纵向的，对应到游戏的三位空间内，x对应x，y应该对应z，而三维的y则应该是0
+        var value = m_movement.ReadValue<Vector2>();
+        // 为了防止有些设备的一些细微输入我们要启用死区（比如手柄摇杆用时间长了有可能偏移位置，导致持续输入一个极小的值，如果把这个值直接关联到移动上，你就能发现人物在慢慢慢慢的往一个方向滑行）
+        return GetAxisWithCrossDeadZone(value);
+    }
+
+    // 获取经过十字形死区（Cross Dead Zone）处理后的三维向量
+    public virtual Vector3 GetAxisWithCrossDeadZone(Vector2 axis)
+    {
+        // 获取默认配置文件里面的死区数据，如果想修改这个值，需要在InputSystem模块设置里面新建一个配置文件进行修改，一般我们是不修改。
+        var deadZone = InputSystem.settings.defaultDeadzoneMin;
+        // 如果输入的值比死区大，那么说明它是有效输入，否则是无效输入
+        axis.x = Mathf.Abs(axis.x) > deadZone ? RemapToDeadzone(axis.x, deadZone) : 0;
+        axis.y = Mathf.Abs(axis.y) > deadZone ? RemapToDeadzone(axis.y, deadZone) : 0;
+        // 虽然我们总说C#中要注意减少new的使用，但是有时候就是无法避免的，这里要返回一个Vector3，不用new那上哪去找一个Vector3来呢？
+        return new Vector3(axis.x, 0, axis.y);
+    }
+
+    // 校正受死区影响的输入值
+    protected float RemapToDeadzone(float value, float deadzone)
+    {
+        // 由于死区的输入是无效的，所以我们要换算一下有效输入的比例，你可以画个数轴看看，假设死区是0.1，那么在[0, 1]上，有效的输入区间是[0.1, 0.9]，如果我们拿到一个输入是0.6，显然我们需要换算一下它在有效输入区间上的比例是多少，所以让它们都减去死区的值，就能算出来了。
+        // 当 value > 0, 有效输入区间为[deadzone, 1]
+        // 当 value < 0, 有效输入区间为[-1, -deadzone]
+        return (value - (value > 0 ? -deadzone : deadzone)) / (1-deadzone);
     }
     
     protected virtual void Awake()
