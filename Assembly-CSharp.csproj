@@ -78,6 +78,8 @@
      <Compile Include="Assets\Scripts\Player\PlayerEvents.cs" />
      <Compile Include="Assets\Scripts\Player\PlayerStateManager.cs" />
      <Compile Include="Assets\Scripts\Entity\EntityStateManager.cs" />
+     <Compile Include="Assets\Scripts\Tools\ClassTypeName.cs" />
+     <Compile Include="Assets\Scripts\Player\States\IdlePlayerState.cs" />
      <Folder Include="Assets" />
      <Folder Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\Scripting" />
      <Folder Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\Anywhere Door\Materials" />
@@ -114,6 +116,7 @@
      <Folder Include="Assets\PLAYER TWO\Platformer Project\Examples\Shaders" />
      <Folder Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Shared\Models\UnityCharacter\Prefabs" />
      <Folder Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Shared\Prefabs" />
+     <Folder Include="Assets\Scripts\Player\States" />
      <Folder Include="Assets\PLAYER TWO\Platformer Project\Examples\Materials\Particles" />
      <Folder Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Shared\Prefabs\FBX" />
      <Folder Include="Assets\PLAYER TWO\Platformer Project" />
@@ -124,6 +127,7 @@
      <Folder Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Shared\Models\UnityCharacter\Models\Materials" />
      <Folder Include="Assets\PLAYER TWO\Platformer Project\Examples\Animations" />
      <Folder Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Shared\Models\UnityCharacter" />
+     <Folder Include="Assets\Scripts\Tools" />
      <Folder Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Shared\Models\UnityCharacter\Animations" />
      <Folder Include="Assets\PLAYER TWO\Platformer Project\Examples\Models" />
      <Folder Include="Assets\Scripts" />

@@ -7,6 +7,12 @@ public class PlayerInputManager : MonoBehaviour
 
     protected InputAction m_movement;
 
+    // 要捕捉哪些操作
+    protected virtual void CacheActions()
+    {
+        m_movement = actions["Movement"];
+    }
+    
     protected virtual void Awake()
     {
         // 一开始时我们就要把 要捕捉的动作 给加进去
@@ -32,11 +38,5 @@ public class PlayerInputManager : MonoBehaviour
     protected void OnDisable()
     {
         actions?.Disable();
-    }
-    
-    // 要捕捉哪些操作
-    protected virtual void CacheActions()
-    {
-        m_movement = actions["Movement"];
     }
 }

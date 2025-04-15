@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8371731690180472276}
   - component: {fileID: 5880732924936967799}
   - component: {fileID: 5612608616404427780}
+  - component: {fileID: 4922176910192492144}
   m_Layer: 0
   m_Name: Lily
   m_TagString: Untagged
@@ -59,6 +60,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b5641d509924c94299614cf69006d3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &4922176910192492144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3942899332995984539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1952cd03bb87874285acb4b9ca9ccf7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  states:
+  - IdlePlayerState
 --- !u!1001 &1625409900557879805
 PrefabInstance:
   m_ObjectHideFlags: 0
