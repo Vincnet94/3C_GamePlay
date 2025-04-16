@@ -8,7 +8,9 @@ public class PlayerInputManager : MonoBehaviour
     protected InputAction m_movement;
     
     protected float m_movementDirectionUnlockTime;  // 设置一个时间，假如按键的时间短于它，那就不让物体移动，不要让物体太鬼畜
-
+    
+    protected Camera m_camera;    // 跟随人物的相机
+    
     // 要捕捉哪些操作
     protected virtual void CacheActions()
     {
@@ -50,6 +52,27 @@ public class PlayerInputManager : MonoBehaviour
         return (value - (value > 0 ? -deadzone : deadzone)) / (1-deadzone);
     }
     
+    // 既然角色要移动，我们就要算出来相机要旋转的角度，设置相机旋转后的方向，让人物移动方向跟随相机朝向旋转，这里可以理解为相机充当人物眼睛
+    public virtual Vector3 GetMovementCameraDirection()
+    {
+        // 首先我们获取人物移动的方向
+        var direction = GetMovementDirection();
+        // 如果输入是有效输入
+        if (direction.sqrMagnitude > 0)
+        {
+            // 我们拿到当前的rotation是一个 绕y轴正方向旋转m_camera.transform.eulerAngles.y度 的四元数
+            var rotation = Quaternion.AngleAxis(m_camera.transform.eulerAngles.y, Vector3.up);
+            // 我们知道，我们输入进来的direction是键盘wasd或者手柄摇杆给的一个值，它放在Vector3中是以 (x, 0, y) 的方式呈现的。
+            // 那么既然要改变方向，我们肯定不能直接把键盘输入的值放进去改，而是键盘按了键，要计算出来一个改变后的方向
+            // 四元数和向量相乘表示这个向量按照这个四元数进行旋转之后得到的新的向量。也就是说输入进来的这个向量要 绕y轴正方向旋转m_camera.transform.eulerAngles.y的角度
+            direction = rotation * direction;
+            // 我们只需要得到旋转后向量的方向就行了，因为人物的速度我们是要在人物属性中规定的，这里只需要方向，不需要长度。
+            direction = direction.normalized;
+        }
+
+        return direction;
+    }
+    
     protected virtual void Awake()
     {
         // 一开始时我们就要把 要捕捉的动作 给加进去
@@ -58,6 +81,7 @@ public class PlayerInputManager : MonoBehaviour
     
     protected virtual void Start()
     {
+        m_camera = Camera.main;
         // 先要激活才能用，硬性规定
         actions.Enable();
     }
