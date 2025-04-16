@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+[CreateAssetMenu(fileName = "NewPlayerStats", menuName = "ScriptableObject/New Player Stats")]
 public class PlayerStats : EntityStats<PlayerStats>
 {
     // 人物移动的速度阈值，转向时的阻力，走路时的加速度等等属性，这些属性影响人物操作的手感，可以自己后期进行调试。

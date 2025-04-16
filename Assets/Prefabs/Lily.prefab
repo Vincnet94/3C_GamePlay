@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5880732924936967799}
   - component: {fileID: 5612608616404427780}
   - component: {fileID: 4922176910192492144}
+  - component: {fileID: 3803066702469320775}
   m_Layer: 0
   m_Name: Lily
   m_TagString: Untagged
@@ -75,6 +76,20 @@ MonoBehaviour:
   states:
   - IdlePlayerState
   - WalkPlayerState
+--- !u!114 &3803066702469320775
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3942899332995984539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c21aa3f0f7b72a458b7f84129ad258e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  stats:
+  - {fileID: 11400000, guid: 00bcb4afab4c5b64b839b19378747f53, type: 2}
 --- !u!1001 &1625409900557879805
 PrefabInstance:
   m_ObjectHideFlags: 0
