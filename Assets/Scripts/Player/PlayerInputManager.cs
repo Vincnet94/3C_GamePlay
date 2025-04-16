@@ -6,6 +6,7 @@ public class PlayerInputManager : MonoBehaviour
     public InputActionAsset actions; // 你可以理解为action的集合，所有的action都在这里，可以通过名称去获取对应的action。
 
     protected InputAction m_movement;
+    protected InputAction m_run;
     
     protected float m_movementDirectionUnlockTime;  // 设置一个时间，假如按键的时间短于它，那就不让物体移动，不要让物体太鬼畜
     
@@ -15,6 +16,7 @@ public class PlayerInputManager : MonoBehaviour
     protected virtual void CacheActions()
     {
         m_movement = actions["Movement"];
+        m_run = actions["Run"];
     }
     
     // 显然我们要知道移动的话要往哪个方向移动，而且这是一个三维游戏，所以要拿到移动方向的三维向量
@@ -71,6 +73,16 @@ public class PlayerInputManager : MonoBehaviour
         }
 
         return direction;
+    }
+    
+    public virtual bool GetRun()
+    {
+        return m_run.IsPressed();
+    }
+
+    public virtual bool GetRunUp()
+    {
+        return m_run.WasReleasedThisFrame();
     }
     
     protected virtual void Awake()

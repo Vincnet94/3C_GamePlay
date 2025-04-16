@@ -21,6 +21,7 @@ public class WalkPlayerState : PlayerState
         {
             // 这个点积的意义就是侧向速度在输入方向上的投影长度，可以理解为在目前输入方向上的速度值，即在inputDirection方向上的速度到底是多少。
             var dot = Vector3.Dot(inputDirection, entity.lateralVelocity);
+            
             // 判断在输入方向上的速度有没有达到这个移动的阈值，如果没有达到这个阈值，那就不需要移动。
             //（其实你看英文函数命名也能知道，Accelerate是加速度，也就是说我们没有在inputDirection方向上达到移动阈值的速度，那就不给他这个方向上的加速度）
             if (dot >= entity.stats.current.brakeThreshold)
