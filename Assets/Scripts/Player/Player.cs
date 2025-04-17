@@ -8,6 +8,10 @@ public class Player : Entity<Player>
     public PlayerInputManager inputs { get; protected set; }
     public PlayerStatsManager stats { get; protected set; } // 这就是实体的属性，只不过我们特化了Player，以后怪物是不是也会有这个属性呢？
     
+  
+    public int jumpCounter { get; protected set; }  // 这是跳跃计数器
+    public bool holding { get; protected set; } // 这个属性判断人物是不是在墙上挂着
+    
     protected virtual void InitializedInputs()
     {
         inputs = GetComponent<PlayerInputManager>();

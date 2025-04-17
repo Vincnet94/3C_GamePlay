@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5612608616404427780}
   - component: {fileID: 4922176910192492144}
   - component: {fileID: 3803066702469320775}
+  - component: {fileID: 7781230112804045975}
   m_Layer: 0
   m_Name: Lily
   m_TagString: Untagged
@@ -73,6 +74,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c1952cd03bb87874285acb4b9ca9ccf7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  events:
+    onChange:
+      m_PersistentCalls:
+        m_Calls: []
+    onEnter:
+      m_PersistentCalls:
+        m_Calls: []
+    onExit:
+      m_PersistentCalls:
+        m_Calls: []
   states:
   - IdlePlayerState
   - WalkPlayerState
@@ -90,6 +101,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stats:
   - {fileID: 11400000, guid: 00bcb4afab4c5b64b839b19378747f53, type: 2}
+--- !u!114 &7781230112804045975
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3942899332995984539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfbcae5ef7531be4abbf59bf37685fec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  forcedTransitions:
+  - fromStateId: 15
+    animatorLayer: 0
+    toAnimationState: Idle
+  stateName: State
+  lastStateName: Last State
+  lateralSpeedName: Lateral Speed
+  verticalSpeedName: Vertical Speed
+  lateralAnimationSpeedName: Lateral Animation Speed
+  healthName: Health
+  jumpCounterName: Jump Counter
+  isGroundedName: Is Grounded
+  isHoldingName: Is Holding
+  onStateChangedName: On State Changed
+  minLateralAnimationSpeed: 0.5
+  animator: {fileID: 5180274373288227948}
 --- !u!1001 &1625409900557879805
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -154,5 +193,10 @@ PrefabInstance:
 --- !u!4 &1226145457807994390 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 40e21d8ce79cdf04a9168a06cb1ed52e, type: 3}
+  m_PrefabInstance: {fileID: 1625409900557879805}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &5180274373288227948 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 40e21d8ce79cdf04a9168a06cb1ed52e, type: 3}
   m_PrefabInstance: {fileID: 1625409900557879805}
   m_PrefabAsset: {fileID: 0}

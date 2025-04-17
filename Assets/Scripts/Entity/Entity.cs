@@ -21,6 +21,12 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         get { return new Vector3(velocity.x, 0, velocity.z); }
         set { velocity = new Vector3(value.x, velocity.y, value.z); }   // 不改y值是因为我们之后做跳跃和掉落的时候要单独的改，你走路只会在平面上走，当然不涉及y值的改变了
     }
+   
+    public Vector3 verticalVelocity // 这里定义了垂直速度，我们只用获取或者修改y的值就行了。
+    {
+        get { return new Vector3(0, velocity.y, 0);}
+        set { velocity = new Vector3(velocity.x, value.y, velocity.z); }
+    }
     
     public bool isGrounded { get; protected set; } = true; // 默认在地面上
     
@@ -28,6 +34,8 @@ public abstract class Entity<T> : Entity where T : Entity<T>
     public float turningDragMultiplier { get; set; } = 1f;
     public float topSpeedMultiplier { get; set; } = 1f;
     public float accelerationMultiplier { get; set; } = 1f;
+    
+    public CharacterController controller { get; protected set; }
 
     protected virtual void HandleState()
     {
@@ -37,7 +45,13 @@ public abstract class Entity<T> : Entity where T : Entity<T>
     
     protected virtual void HandleController()
     {
-        // 把velocity应用到座标上去
+        if (controller.enabled)
+        {
+            // 让角色控制器去控制它移动，之前写的就不需要了。
+            controller.Move(velocity * Time.deltaTime);
+            return;
+        }
+        // 没有角色控制器的时候我们还是要用这个
         transform.position += velocity * Time.deltaTime;
     }
 
@@ -46,10 +60,24 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         states = GetComponent<EntityStateManager<T>>();
     }
     
+    protected virtual void InitializeController()
+    {
+        // 从挂载该脚本的对象身上拿角色控制器，如果没有那就给他添加一个。
+        controller = GetComponent<CharacterController>();
+        if (!controller)
+        {
+            controller = gameObject.AddComponent<CharacterController>();
+        }
+        // 对它的基础属性进行一些设置
+        controller.skinWidth = 0.005f;
+        controller.minMoveDistance = 0;
+    }
+    
     
     protected virtual void Awake()
     {
         InitializeStateManager();
+        InitializeController();
     }
     
     protected virtual void Update()

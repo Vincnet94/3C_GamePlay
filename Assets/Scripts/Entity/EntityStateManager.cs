@@ -4,6 +4,7 @@ using UnityEngine;
 
 public abstract class EntityStateManager : MonoBehaviour
 {
+    public EntityStateManagerEvents events;
 }
 
 public abstract class EntityStateManager<T> : EntityStateManager where T : Entity<T>
@@ -16,7 +17,8 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
     public T entity { get; protected set; } // 谁，Player or Enemy
     
     public EntityState<T> last { get; protected set; } // 我们要记录上一个状态是什么，我们有时候需要做一些功能时会用到。假如实体现在在空中，你要知道它是因为什么在空中，被人打倒空中了还是自己跳起来在空中了，才好执行下一步去切换不同的状态。
-
+    public int lastIndex => m_list.IndexOf(last);
+    public int index => m_list.IndexOf(current);
     
     // 初始化这个列表和字典
     protected virtual void InitializedStates()
