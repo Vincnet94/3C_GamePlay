@@ -14,6 +14,8 @@ public class IdlePlayerState : PlayerState
 
     protected override void OnStep(Player entity)
     {
+        entity.Friction();
+        
         // 调用我们上面写好的函数，获取输入的数值
         var inputDirection = entity.inputs.GetMovementDirection();
         // 我们知道无效输入的时候会返回0向量，那就需要检测一下是否是有效输入

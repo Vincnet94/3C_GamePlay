@@ -28,6 +28,25 @@ public class WalkPlayerState : PlayerState
             {
                 // 把方向传进去，给这个方向加一个加速度。没写这个函数，所以要去Player里面实现它了。
                 entity.Accelerate(inputDirection);
+                
+                // 我们现在要开始加入旋转相关的功能了，具体的流程其实和Accelerate函数相似，因为player要转身，怪物也要转身，它们的具体实现可能不同，但是底层的逻辑还是一样的。
+                entity.FaceDirectionSmooth(entity.lateralVelocity);
+            }
+            else
+            {
+                // 到这你应该轻车熟路了，知道该去哪里创建这个状态了。
+                entity.states.Change<BrakePlayerState>();
+            }
+        }
+        else
+        {
+            // 当没有方向输入时，我们就要给他加摩擦力，让他停下来
+            entity.Friction();
+            
+            // 侧向速度为0时，切换为idle状态。
+            if (entity.lateralVelocity.sqrMagnitude <= 0)
+            {
+                entity.states.Change<IdlePlayerState>();
             }
         }
     }

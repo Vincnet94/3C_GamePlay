@@ -46,4 +46,23 @@ public class Player : Entity<Player>
         // 我们只算出来这些数据是不够的，那既然要模拟这个由慢到快的过程，就需要更详细的去写，所以再来一个函数。
         Accelerate(direction, turningDrag, finalAcceleration, topSpeed);
     }
+    
+    public virtual void FaceDirectionSmooth(Vector3 direction)
+    { 
+        // 要注意这个direction实际上是lateralVelocity
+        FaceDirection(direction, stats.current.rotationSpeed);
+    }
+    
+    public virtual void Decelerate()
+    {
+        // 我们既然要刹车了，刹车总得有个力的大小吧。
+        // 所以我们需要定义这个deceleration，这是刹车的反向速度，到时候和侧向速度进行抵消。
+        Decelerate(stats.current.deceleration);
+    }
+    
+    public virtual void Friction()
+    {
+        // 这个摩擦力我们没有声明，那就去PlayerStats里面加上
+        Decelerate(stats.current.friction);
+    }
 }

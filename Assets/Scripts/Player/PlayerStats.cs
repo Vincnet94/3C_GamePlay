@@ -7,8 +7,14 @@ public class PlayerStats : EntityStats<PlayerStats>
 {
     // 人物移动的速度阈值，转向时的阻力，走路时的加速度等等属性，这些属性影响人物操作的手感，可以自己后期进行调试。
     // 这里暴露给Inspector窗口，以便我们后期调试人物移动的手感。当然还会往这里面加很多东西，比如人物的攻击力，防御值这些类似的属性。
+    
+    [Header("General Stats")] 
+    public float rotationSpeed = 970f;      // 转向速度要高一点，不然转半天转不过来
+    
     [Header("Motion Stats")] 
     public float brakeThreshold = -0.8f;    // 刹车阈值
+    public float deceleration = 28f;        // 刹车速度
+    public float friction = 16f;            // 在平面移动时受到的摩檫力
     public float turningDrag = 28f;         // 步行转弯阻力
     public float acceleration = 13f;        // 步行加速度  
     public float topSpeed = 7.5f;           // 步行最高速度，按照我写的数值来做，后面就不用修bug了

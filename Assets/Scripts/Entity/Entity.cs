@@ -34,6 +34,7 @@ public abstract class Entity<T> : Entity where T : Entity<T>
     public float turningDragMultiplier { get; set; } = 1f;
     public float topSpeedMultiplier { get; set; } = 1f;
     public float accelerationMultiplier { get; set; } = 1f;
+    public float decelerationMultiplier { get; set; } = 1f;
     
     public CharacterController controller { get; protected set; }
 
@@ -136,5 +137,31 @@ public abstract class Entity<T> : Entity where T : Entity<T>
             // 计算完成后，我们已经进行了一帧的转向相关的动作，那么此时就要修改一下我们的侧向速度。
             lateralVelocity = newVelocity + turningVelocity;
         }
+    }
+    
+    public virtual void FaceDirection(Vector3 direction, float degreesPerSpeed)
+    {
+        // 如果侧向速度不为0
+        if (direction != Vector3.zero)
+        {
+            // 获取当前的朝向，注意这里是四元数
+            var rotation = transform.rotation;
+            // 我们要让他平滑的转动，那就要算出每帧的转动角度，这里用转动速度 * 每帧时间
+            var rotationDelta = degreesPerSpeed * Time.deltaTime;
+            // 目标方向就是我们侧向速度的方向，因为平滑转动要随着侧向速度的改变而改变，所以让他绕y轴正方向进行旋转。
+            var target = Quaternion.LookRotation(direction, Vector3.up);
+            
+            // 这里真正的让他转起来，让当前朝向朝着目标朝向每帧转动rotationDelta的角度进行旋转。
+            transform.rotation = Quaternion.RotateTowards(rotation, target, rotationDelta);
+        }
+    }
+    
+    public virtual void Decelerate(float deceleration)
+    {
+        // 这是每帧要减掉的速度
+        var delta = deceleration * decelerationMultiplier * Time.deltaTime;
+        
+        // 让侧向速度的模长减少delta，相信你看了前面的文档对这些向量的解释，到这里已经不需要再赘述了。
+        lateralVelocity = Vector3.MoveTowards(lateralVelocity, Vector3.zero, delta);
     }
 }
