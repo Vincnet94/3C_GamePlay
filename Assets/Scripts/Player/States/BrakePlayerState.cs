@@ -14,9 +14,9 @@ public class BrakePlayerState : PlayerState
 
     protected override void OnStep(Player entity)
     {
-        // 也就是说我们按了反方向的键要刹车了，这就是刹车的函数
-        entity.Decelerate();
         entity.Fall();
+        entity.Jump();
+        entity.Decelerate();
         
         // 当侧向速度为0的时候，我们要切换到idle的状态，毕竟你都停下来了，总不能一直是刹车的动作吧
         if (entity.lateralVelocity.sqrMagnitude == 0)

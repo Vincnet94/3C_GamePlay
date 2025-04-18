@@ -15,6 +15,7 @@ public class WalkPlayerState : PlayerState
     protected override void OnStep(Player entity)
     {
         entity.Gravity();
+        entity.Jump();
         entity.Fall();
         
         // 移动的话就要拿到他相机的方向了，要做一些处理

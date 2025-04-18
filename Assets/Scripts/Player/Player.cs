@@ -97,4 +97,45 @@ public class Player : Entity<Player>
             states.Change<FallPlayerState>();
         }
     }
+    
+    public virtual void Jump()
+    {
+        // 能不能二级跳（多级跳），首先判断跳跃计数器是不是大于0，并且 跳跃次数要小于设定的最多跳跃次数
+        var canMultiJump = (jumpCounter > 0) && (jumpCounter < stats.current.multiJumps);
+        // 能不能土狼时间，土狼时间是指在人物离开平台后还能进行操控的那段时间。
+        // 如果没有进行过跳跃 并且 当前的时间 小于 上次在地面上的时间（如果在地面上这个值会一直更新） + 土狼时间
+        var canCoyoteJump = (jumpCounter == 0) && (Time.time < lastGroundTime + stats.current.coyoteJumpThreshold);
+        
+        // 在地面上时 或 能多级跳 或 在土狼时间，那就能跳起来
+        if (isGrounded || canMultiJump || canCoyoteJump)
+        {
+            // 还记得我们如何用代码检测InputAction吗
+            if (inputs.GetJumpDown())
+            {
+                // 按下跳跃键就跳
+                Jump(stats.current.maxJumpHeight);
+            }
+        } 
+
+        // 如果 松开跳跃键 且 跳跃次数大于0 且 垂直速度大于设定最小跳跃高度
+        if (inputs.GetJumpUp() && (jumpCounter > 0) && verticalVelocity.y > stats.current.minJumpHeight)
+        {
+            // 重置垂直速度
+            verticalVelocity = Vector3.up * stats.current.minJumpHeight;
+        }
+    }
+
+    // 该怎么让人物跳呢？
+    public virtual void Jump(float height)
+    {
+        // 首先让跳跃次数+1
+        jumpCounter++;
+        // 给人物向上的垂直速度
+        verticalVelocity = Vector3.up * height;
+        // 切换到掉落状态，因为你已经要跳起来了
+        states.Change<FallPlayerState>();
+        
+        // 发送跳跃事件
+        playerEvents.OnJump?.Invoke();
+    }
 }

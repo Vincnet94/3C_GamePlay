@@ -27,4 +27,10 @@ public class PlayerStats : EntityStats<PlayerStats>
     public float runningAcceleration = 16f; // 奔跑加速度
     public float runningTopSpeed = 9f;      // 奔跑最高速度
     public float runningTurnnignDrag = 14f; // 奔跑转弯阻力
+    
+    [Header("Jump Stats")] 
+    public int multiJumps = 1;                  //  最多跳跃次数
+    public float coyoteJumpThreshold = 0.15f;   //  土狼时间
+    public float maxJumpHeight = 17f;           //  跳跃最大高度
+    public float minJumpHeight = 10f;           //  跳跃最小高度
 }

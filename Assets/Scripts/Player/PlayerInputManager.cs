@@ -7,8 +7,11 @@ public class PlayerInputManager : MonoBehaviour
 
     protected InputAction m_movement;
     protected InputAction m_run;
+    protected InputAction m_jump;
     
     protected float m_movementDirectionUnlockTime;  // 设置一个时间，假如按键的时间短于它，那就不让物体移动，不要让物体太鬼畜
+    protected float? m_lastJumpTime;    // 设置为可空类型，是为了更精确地表示 “跳跃时间未记录” 这一状态 以及 计算机对于浮点数无法表示绝对的零，可能0，0000001这样
+    protected const float k_jumpBuffer = 0.15f;     // 常量，跳跃的间隔
     
     protected Camera m_camera;    // 跟随人物的相机
     
@@ -17,6 +20,7 @@ public class PlayerInputManager : MonoBehaviour
     {
         m_movement = actions["Movement"];
         m_run = actions["Run"];
+        m_jump = actions["Jump"];
     }
     
     // 显然我们要知道移动的话要往哪个方向移动，而且这是一个三维游戏，所以要拿到移动方向的三维向量
@@ -85,6 +89,27 @@ public class PlayerInputManager : MonoBehaviour
         return m_run.WasReleasedThisFrame();
     }
     
+    // 实现跳跃按下时的操作
+    public virtual bool GetJumpDown()
+    {
+        // 当上次跳跃的时间不为空时 且 按键持续时间在范围内
+        if (m_lastJumpTime != null && Time.time - m_lastJumpTime < k_jumpBuffer)
+        {
+            // 设置上次跳跃时间为空
+            m_lastJumpTime = null;
+            // 能跳
+            return true;
+        }
+        // 否则不能跳
+        return false;
+    }
+
+    public virtual bool GetJumpUp()
+    {
+        // 检测这一帧跳跃键是否松开
+        return m_jump.WasReleasedThisFrame();
+    }
+    
     protected virtual void Awake()
     {
         // 一开始时我们就要把 要捕捉的动作 给加进去
@@ -100,7 +125,12 @@ public class PlayerInputManager : MonoBehaviour
     
     protected virtual void Update()
     {
-        
+        // 持续检测是否按下跳跃键
+        if (m_jump.WasPressedThisFrame())
+        {
+            // 按下的时候就更新跳跃时间
+            m_lastJumpTime = Time.time;
+        }
     }
 
     protected void OnEnable()

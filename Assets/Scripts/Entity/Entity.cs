@@ -4,7 +4,7 @@ using UnityEngine;
 public abstract class Entity : MonoBehaviour
 {
     // 这玩意是干嘛的，假如我们之后做了一些buff，给人物上了给加速buff，那他转身跑路的速度都得加快，在这里留个口子，到时候改这些系数就行了
-    public float turningDragMultiplier { get; set; } = 1f;
+    public float turningDragMultiplier { get; set; } = 1f;  // C# 6.0支持法自动属性支持直接初始化
     public float topSpeedMultiplier { get; set; } = 1f;
     public float accelerationMultiplier { get; set; } = 1f;
     public float decelerationMultiplier { get; set; } = 1f;
@@ -44,7 +44,7 @@ public abstract class Entity<T> : Entity where T : Entity<T>
     
     
     public CharacterController controller { get; protected set; }
-    public float height => controller.height;   // 角色的controller的高度，就是CharacterController创建出来的那个胶囊体的高度。
+    public float height => controller.height;   // 相当于get属性 角色的controller的高度，就是CharacterController创建出来的那个胶囊体的高度。
     public float radius => controller.radius;   // 胶囊体两端半球的半径
     public Vector3 center => controller.center; // 胶囊体的中心点坐标，注意这里是相对坐标，一般情况下是(0,0,0)
     public Vector3 position => transform.position + center; // 获取人物坐标再加上胶囊体中心的坐标
@@ -77,7 +77,6 @@ public abstract class Entity<T> : Entity where T : Entity<T>
     {
         InitializeStateManager();
         InitializeController();
-        Debug.Log( transform.up);
     }
     
     protected virtual void Update()
