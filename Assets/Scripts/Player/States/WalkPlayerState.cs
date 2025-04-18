@@ -14,6 +14,9 @@ public class WalkPlayerState : PlayerState
 
     protected override void OnStep(Player entity)
     {
+        entity.Gravity();
+        entity.Fall();
+        
         // 移动的话就要拿到他相机的方向了，要做一些处理
         var inputDirection = entity.inputs.GetMovementCameraDirection();
         // 同样的，如果是有效输入

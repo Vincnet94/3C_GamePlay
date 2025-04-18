@@ -1,5 +1,7 @@
+using System;
 using UnityEngine.Events;
 
+[Serializable]
 public class PlayerEvents
 {
     public UnityEvent OnJump;   // 当角色执行跳跃动作时触发该事件。在游戏中，可能会绑定音效播放、动画切换等操作到这个事件上，让玩家在角色跳跃时能听到跳跃音效、看到跳跃动画。

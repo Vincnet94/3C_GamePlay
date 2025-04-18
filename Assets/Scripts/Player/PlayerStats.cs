@@ -10,10 +10,13 @@ public class PlayerStats : EntityStats<PlayerStats>
     
     [Header("General Stats")] 
     public float rotationSpeed = 970f;      // 转向速度要高一点，不然转半天转不过来
+    public float gravity = 38f;             // 常规重力
+    public float gravityTopSpeed = 50f;     // 物体在重力作用下能达到的最大速度
+    public float fallGravity = 65f;         // 物体下落时的重力，比 gravity 大，为了增强下落手感
     
     [Header("Motion Stats")] 
     public float brakeThreshold = -0.8f;    // 刹车阈值
-    public float deceleration = 28f;        // 刹车速度
+    public float deceleration = 28f;        // 刹车时受到的阻力，需要比摩擦力大一些
     public float friction = 16f;            // 在平面移动时受到的摩檫力
     public float turningDrag = 28f;         // 步行转弯阻力
     public float acceleration = 13f;        // 步行加速度  

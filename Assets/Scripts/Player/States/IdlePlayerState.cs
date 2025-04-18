@@ -15,6 +15,8 @@ public class IdlePlayerState : PlayerState
     protected override void OnStep(Player entity)
     {
         entity.Friction();
+        entity.Gravity();
+        entity.Fall();
         
         // 调用我们上面写好的函数，获取输入的数值
         var inputDirection = entity.inputs.GetMovementDirection();

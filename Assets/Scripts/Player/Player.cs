@@ -65,4 +65,36 @@ public class Player : Entity<Player>
         // 这个摩擦力我们没有声明，那就去PlayerStats里面加上
         Decelerate(stats.current.friction);
     }
+    
+    public virtual void Gravity()
+    {
+        // 当人物不在地面上 且 垂直速度 大于 -重力最高速度时
+        // 因为你往下掉的时候，是向y轴负方向移动的，所以实际上是这个下落速度还没达到最高速度的时候
+        if (!isGrounded && verticalVelocity.y > -stats.current.gravityTopSpeed)
+        {
+            // 获取到垂直速度
+            var speed = verticalVelocity.y;
+            // 如果当前垂直速度是大于0的，也就是说还在向上运动的时候，我们给他施加重力，否则施加下落的力。
+            // 如：人物跳跃时，会获得一个向上的初始速度，那么受到常规重力；当角色达到最高点后，开始向下掉落，会受到更大的重力作用
+            var force = verticalVelocity.y > 0 ? stats.current.gravity : stats.current.fallGravity;
+            
+            // 让 speed 减去施加的力*每帧的时间，实际上就是减小速度。
+            // 为什么这里的速度 可以与力 参与运算，根据动量定理 mv = ft，又因为是CharacterController，所以不考虑m
+            speed -= force * gravityMultiplier * Time.deltaTime;
+            // 限制一下速度，不能高于下落的最高速度。
+            speed = Mathf.Max(speed, -stats.current.gravityTopSpeed);
+            
+            // 把速度值应用
+            verticalVelocity = new Vector3(0, speed, 0);
+        }
+    }
+    
+    public virtual void Fall()
+    {
+        if (!isGrounded)
+        {
+            // 它只管切换状态，具体怎么掉落我们再到Fall状态里面设计
+            states.Change<FallPlayerState>();
+        }
+    }
 }

@@ -94,7 +94,8 @@ public class PlayerAnimator : MonoBehaviour
 
     protected virtual void InitializedParametersHash()
     {
-        // 对应的将animator中变量的名称都转换成哈希值，方便我们后续使用
+        // 对应的将animator中变量的名称都转换成哈希值，可以性能优化：
+        // 因为 Animator 内部使用哈希值来查找参数，使用参数名时，每次设置参数都需要进行字符串比较，而使用哈希值可以直接查找，避免了字符串比较的开销。
         m_stateHash = Animator.StringToHash(stateName);
         m_lastStateHash = Animator.StringToHash(lastStateName);
         m_lateralSpeedHash = Animator.StringToHash(lateralSpeedName);

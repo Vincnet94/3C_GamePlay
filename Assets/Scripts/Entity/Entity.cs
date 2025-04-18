@@ -3,59 +3,57 @@ using UnityEngine;
 // 这是实体类，玩家也是实体，怪物也是实体，箱子也是实体，所以要抽象
 public abstract class Entity : MonoBehaviour
 {
+    // 这玩意是干嘛的，假如我们之后做了一些buff，给人物上了给加速buff，那他转身跑路的速度都得加快，在这里留个口子，到时候改这些系数就行了
+    public float turningDragMultiplier { get; set; } = 1f;
+    public float topSpeedMultiplier { get; set; } = 1f;
+    public float accelerationMultiplier { get; set; } = 1f;
+    public float decelerationMultiplier { get; set; } = 1f;
+    public float gravityMultiplier { get; set; } = 1f;
+    
+    protected readonly float m_groundOffset = 0.1f; // 与地面的偏移量，用于使用射线检测来判断实体是否在地面上，因为是常量，就要设置一个readonly防止别人改动它
 }
+
 
 // 搞泛型就是为了方便之后的 Player 类和一个 Monster 类，它们都继承自 Entity<Player> 和 Entity<Monster>
 public abstract class Entity<T> : Entity where T : Entity<T>
 {
+    public EntityEvents entityEvents;
     public EntityStateManager<T> states { get; protected set; } // 我们需要当前的状态，才能执行它，所以在物体中要保存它都有什么状态。
 
+    
     // 用Vector3表示速度便于精确描述物体在三维空间中各个方向的速度分量，如：
     // x 轴分量可表示物体在左右方向上的速度。
     // y 轴分量可表示物体在上下方向上的速度，像物体的跳跃、下落等运动就依靠这个分量来模拟。
     // z 轴分量可表示物体在前后方向上的速度。
     public Vector3 velocity { get; set; }   
-    
     public Vector3 lateralVelocity // 是velocity在水平面上的投影。主要用来模拟惯性，因为你往前走路的时候，突然拐弯肯定会有原来前进方向的惯性。
     {
         get { return new Vector3(velocity.x, 0, velocity.z); }
         set { velocity = new Vector3(value.x, velocity.y, value.z); }   // 不改y值是因为我们之后做跳跃和掉落的时候要单独的改，你走路只会在平面上走，当然不涉及y值的改变了
     }
-   
     public Vector3 verticalVelocity // 这里定义了垂直速度，我们只用获取或者修改y的值就行了。
     {
         get { return new Vector3(0, velocity.y, 0);}
         set { velocity = new Vector3(velocity.x, value.y, velocity.z); }
     }
     
+   
+    public RaycastHit groundHit;    // 记录一下射线发射到脚下碰撞到的物体
     public bool isGrounded { get; protected set; } = true; // 默认在地面上
+    public float lastGroundTime { get; protected set; } // 上一次在地面上是什么时候
     
-    // 这玩意是干嘛的，假如我们之后做了一些buff，给人物上了给加速buff，那他转身跑路的速度都得加快，在这里留个口子，到时候改这些系数就行了
-    public float turningDragMultiplier { get; set; } = 1f;
-    public float topSpeedMultiplier { get; set; } = 1f;
-    public float accelerationMultiplier { get; set; } = 1f;
-    public float decelerationMultiplier { get; set; } = 1f;
     
     public CharacterController controller { get; protected set; }
+    public float height => controller.height;   // 角色的controller的高度，就是CharacterController创建出来的那个胶囊体的高度。
+    public float radius => controller.radius;   // 胶囊体两端半球的半径
+    public Vector3 center => controller.center; // 胶囊体的中心点坐标，注意这里是相对坐标，一般情况下是(0,0,0)
+    public Vector3 position => transform.position + center; // 获取人物坐标再加上胶囊体中心的坐标
+    // controller.stepOffset：台阶偏移量，以米为单位，高度低于该值的台阶不会阻挡前进
+    // setPosition 是 角色当前位置坐标减去 y 坐标中的 height * 0.5f - controller.stepOffset 的值。
+    // 你可以想象为：这个stepPosition在角色的position，然后它的y坐标减去了自身高度的一半，由于position实际上在角色的中心，所以现在stepPosition在角色脚下。然后它又减去了stepOffset，所以它就是在角色下方stepoffset的距离的位置。
+    public Vector3 stepPosition => position - transform.up * (height * 0.5f - controller.stepOffset);
 
-    protected virtual void HandleState()
-    {
-        // 当在状态中时，执行状态内的东西
-        states.Step();
-    }
     
-    protected virtual void HandleController()
-    {
-        if (controller.enabled)
-        {
-            // 让角色控制器去控制它移动，之前写的就不需要了。
-            controller.Move(velocity * Time.deltaTime);
-            return;
-        }
-        // 没有角色控制器的时候我们还是要用这个
-        transform.position += velocity * Time.deltaTime;
-    }
-
     protected virtual void InitializeStateManager()
     {
         states = GetComponent<EntityStateManager<T>>();
@@ -79,14 +77,147 @@ public abstract class Entity<T> : Entity where T : Entity<T>
     {
         InitializeStateManager();
         InitializeController();
+        Debug.Log( transform.up);
     }
     
     protected virtual void Update()
     {
-        // 每帧调用执行状态
-        HandleState();
-        HandleController();
+        // 当角色控制器启用时才去检测这些东西
+        if (controller.enabled)
+        {
+            HandleState();
+            HandleController();
+            // 检测是否在地面上
+            HandleGround();
+        }
     }
+    
+    protected virtual void HandleState()
+    {
+        // 当在状态中时，执行状态内的东西
+        states.Step();
+    }
+    
+    protected virtual void HandleController()
+    {
+        if (controller.enabled)
+        {
+            // 让角色控制器去控制它移动，之前写的就不需要了。
+            controller.Move(velocity * Time.deltaTime);
+            return;
+        }
+        // 没有角色控制器的时候我们还是要用这个
+        transform.position += velocity * Time.deltaTime;
+    }
+    
+    protected virtual void HandleGround()
+    {
+        // 首先我们要计算角色离地面的高度，这个高度就是角色的controller的高度 * 0.5 再加上人物和地面的偏移量。这个偏移量是个常量。所以我们在上面声明这两个参数
+        // 等于1.1
+        var distance = (height * 0.5f) + m_groundOffset;   
+        // 我们需要检测现在角色脚下的情况，但是我们还需要拿到射线都碰到了什么以便以后使用，所以需要再封装一层函数。
+        // 这里的判断是如果脚下有东西 且 垂直速度小于等于0，即有可能待机，有可能正在下落，如：
+        // 1. 实体从高处跳下即将落地时，返回true
+        // 2. 实体在地面上静止，返回true 
+        // 3. 实体向上跳跃，返回false
+        if (SphereCast(Vector3.down, distance, out var hit) && verticalVelocity.y <= 0)
+        {
+            // 如果角色不在地面上
+            if (!isGrounded)
+            {
+                // 当角色即将落地时，这里要检测是否可以正常落地
+                if (EvaluateLanding(hit))
+                {
+                    // 正常落地，就进入落地函数
+                    EnterGround(hit);
+                }
+                else
+                {
+                    // 不能正常落地（例如遇到高边缘），则调用 HandleHighLedge 方法处理高边缘情况，避免角色卡在边缘上
+                    HandleHighLedge(hit);
+                }
+            }
+        }
+        else
+        {
+            // 如果脚下没东西 或者 垂直速度大于0（人物在跳跃/上升），执行离开地面的函数
+            ExitGround();
+        }
+    }
+
+    // 这里是我们做射线检测的函数，传入的参数是：
+    // 检测的方向，检测的距离，返回碰到的物体信息，检测所在的物理层级（默认是Default），检测该射线是否命中触发器（默认忽略）
+    public virtual bool SphereCast(Vector3 direction, float distance, out RaycastHit hit,
+        int layer = Physics.DefaultRaycastLayers,
+        QueryTriggerInteraction queryTriggerInteraction = QueryTriggerInteraction.Ignore)
+    {
+        // 算出我们要发射的射线长度，这里为啥要减去半径呢，是因为球形射线检测的时候发射的是一个带一个半球的圆柱体，具体可以看代码块后附上的链接，实际上检测的就是人物脚下offset距离碰到地面没有。
+        // 射线长度，等于0.6
+        var castDistance = Mathf.Abs(distance - radius);
+        
+        // 调用真正的球体射线检测函数，地板（0，2，0），position = (0,3,0), radius = 0.5, direction为向下，castDistance = 0.6
+        return Physics.SphereCast(position, radius, direction, out hit, castDistance, layer, queryTriggerInteraction);
+        // 到此我们就得到了脚下有没有东西的结果了。
+    }
+    
+    // 检测是否落地
+    protected virtual bool EvaluateLanding(RaycastHit hit)
+    {
+        // hit.point 是 世界空间中射线命中碰撞体的撞击点。
+        // 工具函数，
+        // 判断： 射线碰撞点是否在台阶偏移点下方 && 射线碰撞点的法线向量于y轴正方向的夹角是否小于角色控制器的坡度限制
+        // 应用： 判断能否跨越台阶 && 判断角色着陆时所在地面的坡度是否在可接受范围内
+        return IsPointUnderStep(hit.point) && Vector3.Angle(hit.normal, Vector3.up) < controller.slopeLimit;
+    }
+    
+    // 看函数名就知道了，我们有时候发射的射线碰到的坐标有可能在台阶下面，但是人物实际上在台阶上面
+    public virtual bool IsPointUnderStep(Vector3 point)
+    {
+        // 返回值：台阶偏移点如果在射线碰撞坐标的上方，就是true
+        return stepPosition.y > point.y;
+    }
+
+    // 处理实体碰到高边缘时的情况，如 高于角色步高的台阶、坡度太陡的地面
+    protected virtual void HandleHighLedge(RaycastHit hit)
+    {
+        // 空着先不写，让子类实现
+    }
+
+    protected virtual void EnterGround(RaycastHit hit)
+    {
+        // 不在地面上才能落地
+        if (!isGrounded)
+        {
+            // 记录碰撞到的东西，在上面声明
+            groundHit = hit;
+            // 更改落地状态
+            isGrounded = true;
+            
+            // 发送落地事件
+            entityEvents.OnGroundEnter?.Invoke();
+        }
+    }
+
+    protected virtual void ExitGround()
+    {
+        // 如果在地面上，我们要让它离开地面
+        if (isGrounded)
+        {
+            // 所以设成false
+            isGrounded = false;
+            // 角色飞到了空中，那它肯定不会有父对象，直接设置为空
+            transform.parent = null;
+            // 记录一下上次在地面上的时间是什么时候
+            lastGroundTime = Time.time;
+            // 垂直速度应该大于0，小于0就取0
+            // 这里又是为啥呢？因为你要离开地面了，垂直速度还是向下的，你怎么离开，只能向上或者为0时才有可能离开地面，即使是从悬崖掉下去，垂直速度一开始还是为0
+            verticalVelocity = Vector3.Max(verticalVelocity, Vector3.zero);
+            
+            // 调用实体事件，实体离开地面的时候发送事件，这里我们没有定义，请看下个代码块。
+            entityEvents.OnGroundExit?.Invoke();
+        }
+    }
+    
     
     
     public virtual void Accelerate(Vector3 direction, float turningDrag, float acceleration, float topSpeed)
