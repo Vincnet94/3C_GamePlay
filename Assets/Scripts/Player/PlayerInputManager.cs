@@ -8,12 +8,15 @@ public class PlayerInputManager : MonoBehaviour
     protected InputAction m_movement;
     protected InputAction m_run;
     protected InputAction m_jump;
+    protected InputAction m_look;
     
     protected float m_movementDirectionUnlockTime;  // 设置一个时间，假如按键的时间短于它，那就不让物体移动，不要让物体太鬼畜
     protected float? m_lastJumpTime;    // 设置为可空类型，是为了更精确地表示 “跳跃时间未记录” 这一状态 以及 计算机对于浮点数无法表示绝对的零，可能0，0000001这样
-    protected const float k_jumpBuffer = 0.15f;     // 常量，跳跃的间隔
     
-    protected Camera m_camera;    // 跟随人物的相机
+    protected const float k_jumpBuffer = 0.15f;     // 常量，跳跃的间隔
+    protected const string k_mouseDeviceName = "Mouse";
+    
+    protected Camera m_camera;       // 跟随人物的相机
     
     // 要捕捉哪些操作
     protected virtual void CacheActions()
@@ -21,6 +24,7 @@ public class PlayerInputManager : MonoBehaviour
         m_movement = actions["Movement"];
         m_run = actions["Run"];
         m_jump = actions["Jump"];
+        m_look = actions["Look"];
     }
     
     // 显然我们要知道移动的话要往哪个方向移动，而且这是一个三维游戏，所以要拿到移动方向的三维向量
@@ -100,6 +104,7 @@ public class PlayerInputManager : MonoBehaviour
             // 能跳
             return true;
         }
+        
         // 否则不能跳
         return false;
     }
@@ -108,6 +113,34 @@ public class PlayerInputManager : MonoBehaviour
     {
         // 检测这一帧跳跃键是否松开
         return m_jump.WasReleasedThisFrame();
+    }
+    
+    public virtual Vector3 GetLookDirection()
+    {
+        // 获取鼠标返回的值
+        var value = m_look.ReadValue<Vector2>();
+        
+        // 判断是不是用鼠标进行的输入
+        if (IsLookingWithMouse())
+        {
+            // 是的话就把鼠标输入返回
+            return new Vector3(value.x, 0, value.y);
+        }
+        
+        // 否则返回经过死区计算的值（比如手柄输入）
+        return GetAxisWithCrossDeadZone(value);
+    }
+    public virtual bool IsLookingWithMouse()
+    {
+        // 判断鼠标是否正在激活该动作
+        if (m_look.activeControl == null)
+        {
+            // 说明不是鼠标输入
+            return false;
+        }
+        
+        // 否则看看设备名是不是鼠标
+        return m_look.activeControl.device.name.Equals(k_mouseDeviceName);
     }
     
     protected virtual void Awake()

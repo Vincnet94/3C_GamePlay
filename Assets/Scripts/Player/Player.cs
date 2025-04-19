@@ -12,6 +12,7 @@ public class Player : Entity<Player>
     public int jumpCounter { get; protected set; }  // 这是跳跃计数器
     public bool holding { get; protected set; } // 这个属性判断人物是不是在墙上挂着
     
+    
     protected virtual void InitializedInputs()
     {
         inputs = GetComponent<PlayerInputManager>();

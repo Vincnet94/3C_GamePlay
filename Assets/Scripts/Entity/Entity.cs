@@ -41,17 +41,20 @@ public abstract class Entity<T> : Entity where T : Entity<T>
     public RaycastHit groundHit;    // 记录一下射线发射到脚下碰撞到的物体
     public bool isGrounded { get; protected set; } = true; // 默认在地面上
     public float lastGroundTime { get; protected set; } // 上一次在地面上是什么时候
-    
+    public float originHeight { get; protected set; }    // 实体的原始高度，因为有些时候实体进行一些动作比如蹲下的时候，高度会变化，这里记录它的原始高度
     
     public CharacterController controller { get; protected set; }
     public float height => controller.height;   // 相当于get属性 角色的controller的高度，就是CharacterController创建出来的那个胶囊体的高度。
     public float radius => controller.radius;   // 胶囊体两端半球的半径
     public Vector3 center => controller.center; // 胶囊体的中心点坐标，注意这里是相对坐标，一般情况下是(0,0,0)
     public Vector3 position => transform.position + center; // 获取人物坐标再加上胶囊体中心的坐标
+    
     // controller.stepOffset：台阶偏移量，以米为单位，高度低于该值的台阶不会阻挡前进
     // setPosition 是 角色当前位置坐标减去 y 坐标中的 height * 0.5f - controller.stepOffset 的值。
     // 你可以想象为：这个stepPosition在角色的position，然后它的y坐标减去了自身高度的一半，由于position实际上在角色的中心，所以现在stepPosition在角色脚下。然后它又减去了stepOffset，所以它就是在角色下方stepoffset的距离的位置。
     public Vector3 stepPosition => position - transform.up * (height * 0.5f - controller.stepOffset);
+    // 计算实体未变化size的坐标。就是把坐标从当前实体中心调整到原来的实体中心
+    public Vector3 unsizePosition => position - transform.up * (height * 0.5f - originHeight * 0.5f); 
 
     
     protected virtual void InitializeStateManager()
@@ -70,6 +73,7 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         // 对它的基础属性进行一些设置
         controller.skinWidth = 0.005f;
         controller.minMoveDistance = 0;
+        originHeight = controller.height;
     }
     
     
