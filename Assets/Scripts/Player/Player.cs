@@ -133,6 +133,7 @@ public class Player : Entity<Player>
         jumpCounter++;
         // 给人物向上的垂直速度
         verticalVelocity = Vector3.up * height;
+        
         // 切换到掉落状态，因为你已经要跳起来了
         states.Change<FallPlayerState>();
         

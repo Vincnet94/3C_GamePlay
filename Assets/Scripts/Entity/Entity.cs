@@ -3,23 +3,7 @@ using UnityEngine;
 // 这是实体类，玩家也是实体，怪物也是实体，箱子也是实体，所以要抽象
 public abstract class Entity : MonoBehaviour
 {
-    // 这玩意是干嘛的，假如我们之后做了一些buff，给人物上了给加速buff，那他转身跑路的速度都得加快，在这里留个口子，到时候改这些系数就行了
-    public float turningDragMultiplier { get; set; } = 1f;  // C# 6.0支持法自动属性支持直接初始化
-    public float topSpeedMultiplier { get; set; } = 1f;
-    public float accelerationMultiplier { get; set; } = 1f;
-    public float decelerationMultiplier { get; set; } = 1f;
-    public float gravityMultiplier { get; set; } = 1f;
-    
-    protected readonly float m_groundOffset = 0.1f; // 与地面的偏移量，用于使用射线检测来判断实体是否在地面上，因为是常量，就要设置一个readonly防止别人改动它
-}
-
-
-// 搞泛型就是为了方便之后的 Player 类和一个 Monster 类，它们都继承自 Entity<Player> 和 Entity<Monster>
-public abstract class Entity<T> : Entity where T : Entity<T>
-{
     public EntityEvents entityEvents;
-    public EntityStateManager<T> states { get; protected set; } // 我们需要当前的状态，才能执行它，所以在物体中要保存它都有什么状态。
-
     
     // 用Vector3表示速度便于精确描述物体在三维空间中各个方向的速度分量，如：
     // x 轴分量可表示物体在左右方向上的速度。
@@ -37,7 +21,15 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         set { velocity = new Vector3(velocity.x, value.y, velocity.z); }
     }
     
-   
+    // 这玩意是干嘛的，假如我们之后做了一些buff，给人物上了给加速buff，那他转身跑路的速度都得加快，在这里留个口子，到时候改这些系数就行了
+    public float turningDragMultiplier { get; set; } = 1f;  // C# 6.0支持法自动属性支持直接初始化
+    public float topSpeedMultiplier { get; set; } = 1f;
+    public float accelerationMultiplier { get; set; } = 1f;
+    public float decelerationMultiplier { get; set; } = 1f;
+    public float gravityMultiplier { get; set; } = 1f;
+    
+    protected readonly float m_groundOffset = 0.1f; // 与地面的偏移量，用于使用射线检测来判断实体是否在地面上，因为是常量，就要设置一个readonly防止别人改动它
+    
     public RaycastHit groundHit;    // 记录一下射线发射到脚下碰撞到的物体
     public bool isGrounded { get; protected set; } = true; // 默认在地面上
     public float lastGroundTime { get; protected set; } // 上一次在地面上是什么时候
@@ -55,6 +47,14 @@ public abstract class Entity<T> : Entity where T : Entity<T>
     public Vector3 stepPosition => position - transform.up * (height * 0.5f - controller.stepOffset);
     // 计算实体未变化size的坐标。就是把坐标从当前实体中心调整到原来的实体中心
     public Vector3 unsizePosition => position - transform.up * (height * 0.5f - originHeight * 0.5f); 
+
+}
+
+
+// 搞泛型就是为了方便之后的 Player 类和一个 Monster 类，它们都继承自 Entity<Player> 和 Entity<Monster>
+public abstract class Entity<T> : Entity where T : Entity<T>
+{
+    public EntityStateManager<T> states { get; protected set; } // 我们需要当前的状态，才能执行它，所以在物体中要保存它都有什么状态。
 
     
     protected virtual void InitializeStateManager()
