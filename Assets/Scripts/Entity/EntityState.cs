@@ -31,9 +31,15 @@ public abstract class EntityState<T> where T : Entity<T>
         timeSinceEntered += Time.deltaTime; // 状态中就需要每帧加时间了
     }
     
+    public void Contact(T entity, Collider other) // 在状态中
+    {
+        OnContact(entity, other);
+    }
+    
     protected abstract void OnEnter(T entity);
     protected abstract void OnExit(T entity);
     protected abstract void OnStep(T entity);
+    protected abstract void OnContact(T entity, Collider other);
 
     
     // 通过字符串获取一个状态。这里使用了Activator类，它使用了反射。

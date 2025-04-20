@@ -28,7 +28,6 @@ public abstract class Entity : MonoBehaviour
     public float decelerationMultiplier { get; set; } = 1f;
     public float gravityMultiplier { get; set; } = 1f;
     
-    protected readonly float m_groundOffset = 0.1f; // 与地面的偏移量，用于使用射线检测来判断实体是否在地面上，因为是常量，就要设置一个readonly防止别人改动它
     
     public RaycastHit groundHit;    // 记录一下射线发射到脚下碰撞到的物体
     public bool isGrounded { get; protected set; } = true; // 默认在地面上
@@ -40,14 +39,90 @@ public abstract class Entity : MonoBehaviour
     public float radius => controller.radius;   // 胶囊体两端半球的半径
     public Vector3 center => controller.center; // 胶囊体的中心点坐标，注意这里是相对坐标，一般情况下是(0,0,0)
     public Vector3 position => transform.position + center; // 获取人物坐标再加上胶囊体中心的坐标
-    
     // controller.stepOffset：台阶偏移量，以米为单位，高度低于该值的台阶不会阻挡前进
     // setPosition 是 角色当前位置坐标减去 y 坐标中的 height * 0.5f - controller.stepOffset 的值。
     // 你可以想象为：这个stepPosition在角色的position，然后它的y坐标减去了自身高度的一半，由于position实际上在角色的中心，所以现在stepPosition在角色脚下。然后它又减去了stepOffset，所以它就是在角色下方stepoffset的距离的位置。
     public Vector3 stepPosition => position - transform.up * (height * 0.5f - controller.stepOffset);
     // 计算实体未变化size的坐标。就是把坐标从当前实体中心调整到原来的实体中心
     public Vector3 unsizePosition => position - transform.up * (height * 0.5f - originHeight * 0.5f); 
+    
+    
+    protected readonly float m_groundOffset = 0.1f; // 与地面的偏移量，用于使用射线检测来判断实体是否在地面上，因为是常量，就要设置一个readonly防止别人改动它
+    protected Collider[] m_contactBuffer = new Collider[10];    // 用于存储与当前实体发生重叠的碰撞器（Collider）信息
+    
+    
+    // 这里是我们做射线检测的函数，传入的参数是：
+    // 检测的方向，检测的距离，返回碰到的物体信息，检测所在的物理层级（默认是Default），检测该射线是否命中触发器（默认忽略）
+    public virtual bool SphereCast(Vector3 direction, float distance, out RaycastHit hit,
+        int layer = Physics.DefaultRaycastLayers,
+        QueryTriggerInteraction queryTriggerInteraction = QueryTriggerInteraction.Ignore)
+    {
+        // 算出我们要发射的射线长度，这里为啥要减去半径呢，是因为球形射线检测的时候发射的是一个带一个半球的圆柱体，具体可以看代码块后附上的链接，实际上检测的就是人物脚下offset距离碰到地面没有。
+        // 射线长度，等于0.6
+        var castDistance = Mathf.Abs(distance - radius);
+        
+        // 调用真正的球体射线检测函数，地板（0，2，0），position = (0,3,0), radius = 0.5, direction为向下，castDistance = 0.6
+        return Physics.SphereCast(position, radius, direction, out hit, castDistance, layer, queryTriggerInteraction);
+        // 到此我们就得到了脚下有没有东西的结果了。
+    }
+    
+    // 检测是否落地
+    protected virtual bool EvaluateLanding(RaycastHit hit)
+    {
+        // hit.point 是 世界空间中射线命中碰撞体的撞击点。
+        // 工具函数，
+        // 判断： 射线碰撞点是否在台阶偏移点下方 && 射线碰撞点的法线向量于y轴正方向的夹角是否小于角色控制器的坡度限制
+        // 应用： 判断能否跨越台阶 && 判断角色着陆时所在地面的坡度是否在可接受范围内
+        return IsPointUnderStep(hit.point) && Vector3.Angle(hit.normal, Vector3.up) < controller.slopeLimit;
+    }
+    
+    // 看函数名就知道了，我们有时候发射的射线碰到的坐标有可能在台阶下面，但是人物实际上在台阶上面
+    public virtual bool IsPointUnderStep(Vector3 point)
+    {
+        // 返回值：台阶偏移点如果在射线碰撞坐标的上方，就是true
+        return stepPosition.y > point.y;
+    }
 
+    protected virtual void EnterGround(RaycastHit hit)
+    {
+        // 不在地面上才能落地
+        if (!isGrounded)
+        {
+            // 记录碰撞到的东西，在上面声明
+            groundHit = hit;
+            // 更改落地状态
+            isGrounded = true;
+            
+            // 发送落地事件
+            entityEvents.OnGroundEnter?.Invoke();
+        }
+    }
+
+    protected virtual void ExitGround()
+    {
+        // 如果在地面上，我们要让它离开地面
+        if (isGrounded)
+        {
+            // 所以设成false
+            isGrounded = false;
+            // 角色飞到了空中，那它肯定不会有父对象，直接设置为空
+            transform.parent = null;
+            // 记录一下上次在地面上的时间是什么时候
+            lastGroundTime = Time.time;
+            // 垂直速度应该大于0，小于0就取0
+            // 这里又是为啥呢？因为你要离开地面了，垂直速度还是向下的，你怎么离开，只能向上或者为0时才有可能离开地面，即使是从悬崖掉下去，垂直速度一开始还是为0
+            verticalVelocity = Vector3.Max(verticalVelocity, Vector3.zero);
+            
+            // 调用实体事件，实体离开地面的时候发送事件，这里我们没有定义，请看下个代码块。
+            entityEvents.OnGroundExit?.Invoke();
+        }
+    }
+    
+    // 处理实体碰到高边缘时的情况，如 高于角色步高的台阶、坡度太陡的地面
+    protected virtual void HandleHighLedge(RaycastHit hit)
+    {
+        // 空着先不写，让子类实现
+    }
 }
 
 
@@ -90,8 +165,8 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         {
             HandleState();
             HandleController();
-            // 检测是否在地面上
             HandleGround();
+            HandleContacts();
         }
     }
     
@@ -113,6 +188,7 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         transform.position += velocity * Time.deltaTime;
     }
     
+    // 检测是否在地面上
     protected virtual void HandleGround()
     {
         // 首先我们要计算角色离地面的高度，这个高度就是角色的controller的高度 * 0.5 再加上人物和地面的偏移量。这个偏移量是个常量。所以我们在上面声明这两个参数
@@ -147,81 +223,62 @@ public abstract class Entity<T> : Entity where T : Entity<T>
             ExitGround();
         }
     }
-
-    // 这里是我们做射线检测的函数，传入的参数是：
-    // 检测的方向，检测的距离，返回碰到的物体信息，检测所在的物理层级（默认是Default），检测该射线是否命中触发器（默认忽略）
-    public virtual bool SphereCast(Vector3 direction, float distance, out RaycastHit hit,
-        int layer = Physics.DefaultRaycastLayers,
-        QueryTriggerInteraction queryTriggerInteraction = QueryTriggerInteraction.Ignore)
+    
+    // 接触了要做什么
+    protected virtual void HandleContacts()
     {
-        // 算出我们要发射的射线长度，这里为啥要减去半径呢，是因为球形射线检测的时候发射的是一个带一个半球的圆柱体，具体可以看代码块后附上的链接，实际上检测的就是人物脚下offset距离碰到地面没有。
-        // 射线长度，等于0.6
-        var castDistance = Mathf.Abs(distance - radius);
+        // 这里获取到和当前实体接触的所有的碰撞体的数组
+        var overlaps = OverlapEntity(m_contactBuffer);
+        // 遍历整个数组
+        for (int i = 0; i < overlaps; i++)
+        {
+            // 如果 碰到的实体不是Trigger 且 碰撞的实体和自身的位置不同
+            if (!m_contactBuffer[i].isTrigger && m_contactBuffer[i].transform != transform)
+            {
+                // 那他们就接触了，这里直接去看OnContact是如何写的
+                OnContact(m_contactBuffer[i]);
+                
+                // 接触完了我们就需要拿到它的监听，这是一个接口，有同样行为的都会被获取到这里，我们知道我们现在只做了一个ItemBox继承了这个接口，如果以后添加了新的东西，那么在同时接触它们的时候，就要把它们的接触后发生的功能全部开启
+                var listeners = m_contactBuffer[i].GetComponents<IEntityContact>();
+                // 遍历整个数组
+                foreach (var contact in listeners)
+                {
+                    // 触发实体的接触，这是我们早就实现的函数。虽然现在只有一个ItemBox有这个功能。ItemBox中只做了它被碰到触发了要做什么，这里做的是判断人如何去触发它。
+                    contact.OnEntityContact((T)this);
+                }
+
+                // 最后这里我们要改一下碰到东西后实体的速度，还记得课程中顶箱子浮在半空的bug吗，就在这里解决。
+                // 判断 被碰撞的底部是否 大于 去碰撞实体的头部
+                if (m_contactBuffer[i].bounds.min.y > controller.bounds.max.y)
+                {
+                    // 就是说如果在下面去顶，就要把速度设置为0，不能让它在往上飞了。
+                    // 这里取小值的时候，你可以想象一下如果我在头顶放了个弹簧，那是不是要加速下落呢？
+                    verticalVelocity = Vector3.Min(verticalVelocity, Vector3.zero);
+                }
+            }
+        }
+    }
+    // 这个函数目的是为了获取到与角色的胶囊体 碰撞到 的所有collider
+    public virtual int OverlapEntity(Collider[] result, float skinOffset = 0)
+    {
+        var contactOffset = skinOffset + controller.skinWidth + Physics.defaultContactOffset;
+        var overlapsRadius = radius + contactOffset;
+        var offset = (height + contactOffset) * 0.5f - overlapsRadius;
+        var top = position + Vector3.up * offset;
+        var bottom = position + Vector3.down * offset;
         
-        // 调用真正的球体射线检测函数，地板（0，2，0），position = (0,3,0), radius = 0.5, direction为向下，castDistance = 0.6
-        return Physics.SphereCast(position, radius, direction, out hit, castDistance, layer, queryTriggerInteraction);
-        // 到此我们就得到了脚下有没有东西的结果了。
+        // 以上都是在计算检测胶囊体的大小的参数
+        return Physics.OverlapCapsuleNonAlloc(top, bottom, overlapsRadius, result);
     }
     
-    // 检测是否落地
-    protected virtual bool EvaluateLanding(RaycastHit hit)
+    protected virtual void OnContact(Collider other)
     {
-        // hit.point 是 世界空间中射线命中碰撞体的撞击点。
-        // 工具函数，
-        // 判断： 射线碰撞点是否在台阶偏移点下方 && 射线碰撞点的法线向量于y轴正方向的夹角是否小于角色控制器的坡度限制
-        // 应用： 判断能否跨越台阶 && 判断角色着陆时所在地面的坡度是否在可接受范围内
-        return IsPointUnderStep(hit.point) && Vector3.Angle(hit.normal, Vector3.up) < controller.slopeLimit;
-    }
-    
-    // 看函数名就知道了，我们有时候发射的射线碰到的坐标有可能在台阶下面，但是人物实际上在台阶上面
-    public virtual bool IsPointUnderStep(Vector3 point)
-    {
-        // 返回值：台阶偏移点如果在射线碰撞坐标的上方，就是true
-        return stepPosition.y > point.y;
-    }
-
-    // 处理实体碰到高边缘时的情况，如 高于角色步高的台阶、坡度太陡的地面
-    protected virtual void HandleHighLedge(RaycastHit hit)
-    {
-        // 空着先不写，让子类实现
-    }
-
-    protected virtual void EnterGround(RaycastHit hit)
-    {
-        // 不在地面上才能落地
-        if (!isGrounded)
+        if (other)
         {
-            // 记录碰撞到的东西，在上面声明
-            groundHit = hit;
-            // 更改落地状态
-            isGrounded = true;
-            
-            // 发送落地事件
-            entityEvents.OnGroundEnter?.Invoke();
+            // 接触时根据各个状态要做出不同的反应，这里需要在EntityStateManager中实现
+            states.Contact(other);
         }
     }
-
-    protected virtual void ExitGround()
-    {
-        // 如果在地面上，我们要让它离开地面
-        if (isGrounded)
-        {
-            // 所以设成false
-            isGrounded = false;
-            // 角色飞到了空中，那它肯定不会有父对象，直接设置为空
-            transform.parent = null;
-            // 记录一下上次在地面上的时间是什么时候
-            lastGroundTime = Time.time;
-            // 垂直速度应该大于0，小于0就取0
-            // 这里又是为啥呢？因为你要离开地面了，垂直速度还是向下的，你怎么离开，只能向上或者为0时才有可能离开地面，即使是从悬崖掉下去，垂直速度一开始还是为0
-            verticalVelocity = Vector3.Max(verticalVelocity, Vector3.zero);
-            
-            // 调用实体事件，实体离开地面的时候发送事件，这里我们没有定义，请看下个代码块。
-            entityEvents.OnGroundExit?.Invoke();
-        }
-    }
-    
-    
     
     public virtual void Accelerate(Vector3 direction, float turningDrag, float acceleration, float topSpeed)
     {

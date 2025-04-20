@@ -28,4 +28,9 @@ public class IdlePlayerState : PlayerState
             entity.states.Change<WalkPlayerState>(); // 如果是有效输入，那就改变状态。我们先假设我们要切换到走路的状态。
         }
     }
+
+    protected override void OnContact(Player entity, Collider other)
+    {
+        
+    }
 }

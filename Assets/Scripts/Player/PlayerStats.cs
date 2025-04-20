@@ -8,7 +8,8 @@ public class PlayerStats : EntityStats<PlayerStats>
     // 人物移动的速度阈值，转向时的阻力，走路时的加速度等等属性，这些属性影响人物操作的手感，可以自己后期进行调试。
     // 这里暴露给Inspector窗口，以便我们后期调试人物移动的手感。当然还会往这里面加很多东西，比如人物的攻击力，防御值这些类似的属性。
     
-    [Header("General Stats")] 
+    [Header("General Stats")]
+    public float pushForce = 4f;
     public float rotationSpeed = 970f;      // 转向速度要高一点，不然转半天转不过来
     public float gravity = 38f;             // 常规重力
     public float gravityTopSpeed = 50f;     // 物体在重力作用下能达到的最大速度

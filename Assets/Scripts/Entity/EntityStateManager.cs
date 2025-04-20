@@ -58,6 +58,15 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
         InitializedStates();
     }
 
+    public virtual void Contact(Collider other)
+    {
+        // 当当前状态不是空 且 没有暂停时
+        if (current != null && Time.timeScale > 0)
+        {
+            // 触发当前状态的OnContact函数，这需要在EntityState中声明
+            current.Contact(entity, other);
+        }
+    }
     
     // 在状态管理器中，对状态进行调用。
     public virtual void Step()
@@ -100,4 +109,6 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
             current.Enter(entity);
         }
     }
+    
+    
 }

@@ -16,8 +16,7 @@ public class FallPlayerState : PlayerState
     {
         // 人在下落的时候肯定要受重力影响
         entity.Gravity();
-        entity.Fall();
-        
+
         // 让角色朝向改变到侧向速度的方向
         entity.FaceDirectionSmooth(entity.lateralVelocity);
         
@@ -27,5 +26,10 @@ public class FallPlayerState : PlayerState
             entity.states.Change<IdlePlayerState>();
         }
         
+    }
+
+    protected override void OnContact(Player entity, Collider other)
+    {
+        entity.PushRigidbody(other);
     }
 }

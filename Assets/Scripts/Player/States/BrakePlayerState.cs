@@ -24,4 +24,9 @@ public class BrakePlayerState : PlayerState
             entity.states.Change<IdlePlayerState>();
         }
     }
+
+    protected override void OnContact(Player entity, Collider other)
+    {
+        
+    }
 }

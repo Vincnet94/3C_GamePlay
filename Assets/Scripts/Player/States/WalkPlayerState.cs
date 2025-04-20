@@ -54,4 +54,9 @@ public class WalkPlayerState : PlayerState
             }
         }
     }
+
+    protected override void OnContact(Player entity, Collider other)
+    {
+        entity.PushRigidbody(other);
+    }
 }

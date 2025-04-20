@@ -23,11 +23,17 @@ public class Player : Entity<Player>
         stats = GetComponent<PlayerStatsManager>();
     }
     
+    protected virtual void InitializeTag()
+    {
+        tag = GameTags.Player;
+    }
+
     protected override void Awake()
     {
         base.Awake();
         InitializedInputs();
         InitializedStats();
+        InitializeTag();
     }
     
     public virtual void Accelerate(Vector3 direction)
@@ -125,7 +131,6 @@ public class Player : Entity<Player>
             verticalVelocity = Vector3.up * stats.current.minJumpHeight;
         }
     }
-
     // 该怎么让人物跳呢？
     public virtual void Jump(float height)
     {
@@ -140,4 +145,19 @@ public class Player : Entity<Player>
         // 发送跳跃事件
         playerEvents.OnJump?.Invoke();
     }
+    
+    // 在顶到物体的时候，仅仅把速度设置为0就足够了吗？有没有可能这个被顶的物体也得运动呢  (反向推力)
+    public virtual void PushRigidbody(Collider other)
+    {
+        // 如果 这个被顶的物体的最高点不在台阶偏移量之下 且 能够尝试获取到这个被顶物体的刚体
+        if (!IsPointUnderStep(other.bounds.max) && other.TryGetComponent(out Rigidbody rigidbody))
+        {   
+            // 如果没有刚体则说明这个物体是固定在场景中的，不能被推动
+            // 计算推力
+            var force = lateralVelocity * stats.current.pushForce;
+            // 给被顶的物体增加速度，越重加的速度越少（越难被推动）
+            rigidbody.velocity += force / rigidbody.mass * Time.deltaTime;
+        }
+    }
+    
 }
