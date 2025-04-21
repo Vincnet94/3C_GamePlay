@@ -1,0 +1,16 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+// 如你所见，Game就是单例类的一种，所以省的我们一遍遍的去写单例模式了，直接继承单例类就行了
+public class Game : Singleton<Game>
+{
+    // 既然要控制整个游戏的流程，那这个实例就不能被销毁，游戏关闭之前它必须一直存在
+    protected override void Awake()
+    {
+        // 在父类的Awake下，我们要保证这个对象不在场景切换的时候被销毁，加上下面的控制方法。
+        base.Awake();
+        DontDestroyOnLoad(gameObject);
+    }
+}
+
