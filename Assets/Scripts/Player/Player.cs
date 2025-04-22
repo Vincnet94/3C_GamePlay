@@ -11,22 +11,12 @@ public class Player : Entity<Player>
   
     public int jumpCounter { get; protected set; }  // 这是跳跃计数器
     public bool holding { get; protected set; } // 这个属性判断人物是不是在墙上挂着
+    public Health health { get; protected set; }
     
-    
-    protected virtual void InitializedInputs()
-    {
-        inputs = GetComponent<PlayerInputManager>();
-    }
-
-    protected virtual void InitializedStats()
-    {
-        stats = GetComponent<PlayerStatsManager>();
-    }
-    
-    protected virtual void InitializeTag()
-    {
-        tag = GameTags.Player;
-    }
+    protected virtual void InitializedInputs() => inputs = GetComponent<PlayerInputManager>();
+    protected virtual void InitializedStats() => stats = GetComponent<PlayerStatsManager>();
+    protected virtual void InitializeTag() => tag = GameTags.Player;
+    protected virtual void InitializeHealth() => health = GetComponent<Health>();
 
     protected override void Awake()
     {
@@ -34,6 +24,7 @@ public class Player : Entity<Player>
         InitializedInputs();
         InitializedStats();
         InitializeTag();
+        InitializeHealth();
     }
     
     public virtual void Accelerate(Vector3 direction)

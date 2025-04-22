@@ -23,6 +23,8 @@ public class GameLoader : Singleton<GameLoader>
     public float startDelay = 1f;   // 开始加载的等待时间
     public float finishDelay = 1f;  // 结束加载的等待时间
     
+    public string currentScene => SceneManager.GetActiveScene().name;
+    
     public virtual void Load(string scene)
     {
         // 这里使用携程来异步加载场景，减少卡顿

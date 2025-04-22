@@ -14,6 +14,8 @@ GameObject:
   - component: {fileID: 4922176910192492144}
   - component: {fileID: 3803066702469320775}
   - component: {fileID: 7781230112804045975}
+  - component: {fileID: 310621667294946571}
+  - component: {fileID: 8453759338836393253}
   m_Layer: 0
   m_Name: Lily
   m_TagString: Untagged
@@ -199,6 +201,35 @@ MonoBehaviour:
   onStateChangedName: On State Changed
   minLateralAnimationSpeed: 0.5
   animator: {fileID: 5180274373288227948}
+--- !u!114 &310621667294946571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3942899332995984539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 540dd4833f2cb244f87a231b3b317d79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &8453759338836393253
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3942899332995984539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aee7d8a0de41e6040a28bee640417196, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  initial: 3
+  maxHealth: 3
+  OnChange:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &1625409900557879805
 PrefabInstance:
   m_ObjectHideFlags: 0

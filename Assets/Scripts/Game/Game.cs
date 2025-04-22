@@ -42,6 +42,22 @@ public class Game : Singleton<Game>
         }
     }
     
+    public static void LockCursor(bool value = true)
+    {
+        // 平台的判断，在pc上才有鼠标
+#if UNITY_STANDALONE
+        Cursor.visible = !value;
+        Cursor.lockState = value ? CursorLockMode.Locked : CursorLockMode.None;
+#endif
+    }
+    
+    public virtual GameLevel GetCurrentLevel()
+    {
+        // 这里课里面每写咋加上去的，实际上在GameLoader里面加了一句话
+        var scene = GameLoader.instance.currentScene;
+        return levels.Find((level) => level.scene == scene); 
+    }
+    
     // 既然要控制整个游戏的流程，那这个实例就不能被销毁，游戏关闭之前它必须一直存在
     protected override void Awake()
     {

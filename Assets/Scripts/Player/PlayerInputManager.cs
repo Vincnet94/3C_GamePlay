@@ -9,6 +9,7 @@ public class PlayerInputManager : MonoBehaviour
     protected InputAction m_run;
     protected InputAction m_jump;
     protected InputAction m_look;
+    protected InputAction m_pause;
     
     protected float m_movementDirectionUnlockTime;  // 设置一个时间，假如按键的时间短于它，那就不让物体移动，不要让物体太鬼畜
     protected float? m_lastJumpTime;    // 设置为可空类型，是为了更精确地表示 “跳跃时间未记录” 这一状态 以及 计算机对于浮点数无法表示绝对的零，可能0，0000001这样
@@ -25,6 +26,7 @@ public class PlayerInputManager : MonoBehaviour
         m_run = actions["Run"];
         m_jump = actions["Jump"];
         m_look = actions["Look"];
+        m_pause = actions["Pause"];
     }
     
     // 显然我们要知道移动的话要往哪个方向移动，而且这是一个三维游戏，所以要拿到移动方向的三维向量
@@ -141,6 +143,12 @@ public class PlayerInputManager : MonoBehaviour
         
         // 否则看看设备名是不是鼠标
         return m_look.activeControl.device.name.Equals(k_mouseDeviceName);
+    }
+    
+    public virtual bool GetPauseDown()
+    {
+        // 返回是否按下
+        return m_pause.WasPressedThisFrame();
     }
     
     protected virtual void Awake()
