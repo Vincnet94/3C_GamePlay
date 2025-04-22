@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Scenes/FileSelect.unity
     guid: 59354d997909d11409b75896f4741da3
   - enabled: 1
+    path: Assets/Scenes/LevelSelect.unity
+    guid: 6a1dc6be98a974f478491d329d30b7f8
+  - enabled: 1
     path: Assets/Scenes/TestLevelScene.unity
     guid: 9fc0d4010bbf28b4594072e72b8655ab
   m_configObjects: {}

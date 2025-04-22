@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -8,8 +9,8 @@ public class Game : Singleton<Game>
 {
     public UnityEvent<int> OnRetriesSet;
     public int initialRetries = 3;
+    
     protected int m_retries;
-
     public int retries
     {
         get { return m_retries; }
@@ -21,6 +22,25 @@ public class Game : Singleton<Game>
     }
 
     public List<GameLevel> levels;
+    
+    // 从存档中读取出的一些数据
+    protected int m_dataIndex;
+    protected DateTime m_createAt;
+    protected DateTime m_updateAt;
+
+    public virtual void LoadState(int index, GameData data)
+    {
+        m_dataIndex = index;
+        m_retries = data.retries;
+        m_createAt = DateTime.Parse(data.createdAt);
+        m_updateAt = DateTime.Parse(data.updateAt);
+
+        for (int i = 0; i < data.levels.Length; i++)
+        {
+            // 读取存档中打过的关卡
+            levels[i].LoadState(data.levels[i]);
+        }
+    }
     
     // 既然要控制整个游戏的流程，那这个实例就不能被销毁，游戏关闭之前它必须一直存在
     protected override void Awake()

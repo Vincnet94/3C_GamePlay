@@ -23,4 +23,23 @@ public class GameLevel
     public int coins { get; set; }
     public float time { get; set; }
     public bool[] stars { get; set; } = new bool[StarsPerLevel];
+    
+    public virtual void LoadState(LevelData data)
+    {
+        // 读取关卡数据并且赋值
+        locked = data.locked;
+        coins = data.coins;
+        time = data.time;
+        stars = data.stars;
+    }
+    
+    // 这是格式化显示最佳时间用的函数，一会会用到的。
+    public static string FormattedTime(float time)
+    {
+        var minutes = Mathf.FloorToInt(time / 60f);
+        var seconds = Mathf.FloorToInt(time % 60f);
+        var milliseconds = Mathf.FloorToInt((time / 100f) % 100);
+        
+        return minutes.ToString("0") + "'" + seconds.ToString("00") + "\"" + milliseconds.ToString("00");
+    }
 }

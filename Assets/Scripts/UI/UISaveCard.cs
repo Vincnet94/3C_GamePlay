@@ -38,10 +38,13 @@ public class UISaveCard : MonoBehaviour
     public bool isFilled { get; protected set; }
 
     // 这里代表按钮的指令
-
+    
     public virtual void Load()
     {
-        
+        // 我们要去Game中实现这个函数
+        Game.instance.LoadState(m_index, m_data);
+        // 随后切换下一个场景
+        GameLoader.instance.Load(nextScene);
     }
     
     public virtual void Delete()
