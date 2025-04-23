@@ -110,5 +110,14 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
         }
     }
     
-    
+    // 这是用来判断当前状态和传入状态是否一致的
+    public virtual bool IsCurrentOfType(Type type)
+    {
+        if (current == null)
+        {
+            return false;
+        }
+
+        return current.GetType() == type;
+    }
 }

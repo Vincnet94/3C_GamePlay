@@ -34,4 +34,12 @@ public class PlayerStats : EntityStats<PlayerStats>
     public float coyoteJumpThreshold = 0.15f;   //  土狼时间
     public float maxJumpHeight = 17f;           //  跳跃最大高度
     public float minJumpHeight = 10f;           //  跳跃最小高度
+    
+    // 一会要用到的一些重击状态时的参数
+    [Header("Stomp Attack Stats")] 
+    public bool canStompAttack = true;
+    public float stompAirTime = 0.8f;
+    public float stompDownwardForce = 20f;
+    public float stompGroundTime = 0.5f;
+    public float stompGroundLeapHeight = 10f;
 }

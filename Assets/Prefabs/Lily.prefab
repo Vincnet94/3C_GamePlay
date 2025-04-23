@@ -159,6 +159,7 @@ MonoBehaviour:
   - WalkPlayerState
   - BrakePlayerState
   - FallPlayerState
+  - StompPlayerState
 --- !u!114 &3803066702469320775
 MonoBehaviour:
   m_ObjectHideFlags: 0

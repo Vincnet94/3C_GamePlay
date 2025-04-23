@@ -118,6 +118,9 @@
     <Compile Include="Assets\Scripts\Player\PlayerLevelPause.cs" />
     <Compile Include="Assets\Scripts\Misc\Health.cs" />
     <Compile Include="Assets\Scripts\Level\LevelFinisher.cs" />
+    <Compile Include="Assets\Scripts\Misc\Rotator.cs" />
+    <Compile Include="Assets\Scripts\Misc\Panel.cs" />
+    <Compile Include="Assets\Scripts\Player\States\StompPlayerState.cs" />
     <None Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\FadeOutNearbyObjects\FadeOut.shader" />
     <None Include="Assets\PLAYER TWO\Platformer Project\Examples\Shaders\ProjectorMultiply.shader" />
     <None Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\Anywhere Door\ScreenCutoutShader.shader" />
