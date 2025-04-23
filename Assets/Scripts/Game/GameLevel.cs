@@ -42,4 +42,16 @@ public class GameLevel
         
         return minutes.ToString("0") + "'" + seconds.ToString("00") + "\"" + milliseconds.ToString("00");
     }
+    
+    public virtual LevelData ToData()
+    {
+        // 没什么好说的了，就是返回一个对应的LevelData对象
+        return new LevelData()
+        {
+            locked = this.locked,
+            coins = this.coins,
+            time = this.time,
+            stars = this.stars
+        };
+    }
 }

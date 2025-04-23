@@ -19,4 +19,9 @@ public class LevelController : MonoBehaviour
     {
         m_finisher.Exit();
     }
+    
+    public virtual void Finish()
+    {
+        m_finisher.Finish();
+    }
 }

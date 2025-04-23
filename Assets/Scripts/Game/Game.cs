@@ -1,14 +1,17 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 
 // 如你所见，Game就是单例类的一种，所以省的我们一遍遍的去写单例模式了，直接继承单例类就行了
 public class Game : Singleton<Game>
 {
-    public UnityEvent<int> OnRetriesSet;
     public int initialRetries = 3;
+    
+    public UnityEvent<int> OnRetriesSet;
+    public UnityEvent OnSavingRequested;
     
     protected int m_retries;
     public int retries
@@ -66,6 +69,50 @@ public class Game : Singleton<Game>
         
         retries = initialRetries;
         DontDestroyOnLoad(gameObject);
+    }
+    
+    // 关卡是一个列表，所以我们要拿到当前关卡的索引值
+    public virtual int GetCurrentLevelIndex()
+    {
+        var scene = GameLoader.instance.currentScene;
+        return levels.FindIndex((level) => level.scene == scene);
+    }
+
+    public virtual void UnlockNextLevel()
+    {
+        // 索引值加一，下一关
+        var index = GetCurrentLevelIndex() + 1;
+        // 不越界的时候就解锁
+        if (index >= 0 && index < levels.Count)
+        {
+            levels[index].locked = false;
+        }
+    }
+    
+    public virtual LevelData[] ToLevelData()
+    {
+        // 所有的Level数据都需要存储，每一个Level都要变成数据存进去
+        return levels.Select(level => level.ToData()).ToArray();
+    }
+
+    public virtual GameData ToData()
+    {
+        // 新建一个游戏数据对象返回去让Saver存储
+        return new GameData()
+        {
+            retries = m_retries,
+            // Level的数据也是单独的，所以同样的需要一个函数来做
+            levels = ToLevelData(),
+            createdAt = m_createAt.ToString(),
+            updateAt = DateTime.UtcNow.ToString()
+        };
+    }
+
+    public virtual void RequestSaving()
+    {
+        // 掉Saver的Save函数，但是我们需要把当前的数据处理好
+        GameSaver.instance.Save(ToData() ,m_dataIndex);
+        OnSavingRequested?.Invoke();
     }
 }
 

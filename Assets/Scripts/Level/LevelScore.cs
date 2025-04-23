@@ -63,4 +63,26 @@ public class LevelScore : Singleton<LevelScore>
             time += Time.deltaTime;
         }
     }
+    
+    public virtual void Consolidate()
+    {
+        // 记录关卡不为空时
+        if (m_level != null)
+        {
+            // 如果当前关卡记录的时间是0 或 这一把的时间小于记录时间
+            if (m_level.time == 0 || time < m_level.time)
+            {
+                m_level.time = time;
+            }
+            // 金币比记录金币多时
+            if (coins > m_level.coins)
+            {
+                m_level.coins = coins;
+            }
+            // 更新 星星
+            m_level.stars = (bool[]) stars.Clone();
+            // 请求存档
+            m_game.RequestSaving();
+        }
+    }
 }
