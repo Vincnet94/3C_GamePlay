@@ -3,8 +3,8 @@ using UnityEngine.InputSystem;
 
 public class PlayerInputManager : MonoBehaviour
 {
-    public InputActionAsset actions; // 你可以理解为action的集合，所有的action都在这里，可以通过名称去获取对应的action。
-
+    public InputActionAsset actions;    // 你可以理解为action的集合，所有的action都在这里，可以通过名称去获取对应的action。
+    
     protected InputAction m_movement;
     protected InputAction m_run;
     protected InputAction m_jump;
@@ -17,7 +17,7 @@ public class PlayerInputManager : MonoBehaviour
     protected const float k_jumpBuffer = 0.15f;     // 常量，跳跃的间隔
     protected const string k_mouseDeviceName = "Mouse";
     
-    protected Camera m_camera;       // 跟随人物的相机
+    protected Camera m_camera;          // 跟随人物的相机
     
     // 要捕捉哪些操作
     protected virtual void CacheActions()
@@ -28,6 +28,42 @@ public class PlayerInputManager : MonoBehaviour
         m_look = actions["Look"];
         m_pause = actions["Pause"];
     }
+    
+    public virtual bool IsLookingWithMouse()
+    {
+        // 判断鼠标是否正在激活该动作
+        if (m_look.activeControl == null)
+        {
+            // 说明不是鼠标输入
+            return false;
+        }
+        
+        // 否则看看设备名是不是鼠标
+        return m_look.activeControl.device.name.Equals(k_mouseDeviceName);
+    }
+    
+    // 获取经过十字形死区（Cross Dead Zone）处理后的三维向量
+    public virtual Vector3 GetAxisWithCrossDeadZone(Vector2 axis)
+    {
+        // 获取默认配置文件里面的死区数据，如果想修改这个值，需要在InputSystem模块设置里面新建一个配置文件进行修改，一般我们是不修改，默认0.125
+        var deadZone = InputSystem.settings.defaultDeadzoneMin;
+        
+        // 如果输入的值比死区大，那么说明它是有效输入，否则是无效输入
+        axis.x = Mathf.Abs(axis.x) > deadZone ? RemapToDeadzone(axis.x, deadZone) : 0;
+        axis.y = Mathf.Abs(axis.y) > deadZone ? RemapToDeadzone(axis.y, deadZone) : 0;
+        
+        // 虽然我们总说C#中要注意减少new的使用，但是有时候就是无法避免的，这里要返回一个Vector3，不用new那上哪去找一个Vector3来呢？
+        return new Vector3(axis.x, 0, axis.y);
+    }
+    // 校正受死区影响的输入值
+    protected float RemapToDeadzone(float value, float deadzone)
+    {
+        // 由于死区的输入是无效的，所以我们要换算一下有效输入的比例，你可以画个数轴看看，假设死区是0.1，那么在[0, 1]上，有效的输入区间是[0.1, 0.9]，如果我们拿到一个输入是0.6，显然我们需要换算一下它在有效输入区间上的比例是多少，所以让它们都减去死区的值，就能算出来了。
+        // 当 value > 0, 有效输入区间为[deadzone, 1]
+        // 当 value < 0, 有效输入区间为[-1, -deadzone]
+        return (value - (value > 0 ? -deadzone : deadzone)) / (1-deadzone);
+    }
+    
     
     // 显然我们要知道移动的话要往哪个方向移动，而且这是一个三维游戏，所以要拿到移动方向的三维向量
     public virtual Vector3 GetMovementDirection()
@@ -42,47 +78,46 @@ public class PlayerInputManager : MonoBehaviour
         // 为了防止有些设备的一些细微输入我们要启用死区（比如手柄摇杆用时间长了有可能偏移位置，导致持续输入一个极小的值，如果把这个值直接关联到移动上，你就能发现人物在慢慢慢慢的往一个方向滑行）
         return GetAxisWithCrossDeadZone(value);
     }
-
-    // 获取经过十字形死区（Cross Dead Zone）处理后的三维向量
-    public virtual Vector3 GetAxisWithCrossDeadZone(Vector2 axis)
-    {
-        // 获取默认配置文件里面的死区数据，如果想修改这个值，需要在InputSystem模块设置里面新建一个配置文件进行修改，一般我们是不修改。
-        var deadZone = InputSystem.settings.defaultDeadzoneMin;
-        // 如果输入的值比死区大，那么说明它是有效输入，否则是无效输入
-        axis.x = Mathf.Abs(axis.x) > deadZone ? RemapToDeadzone(axis.x, deadZone) : 0;
-        axis.y = Mathf.Abs(axis.y) > deadZone ? RemapToDeadzone(axis.y, deadZone) : 0;
-        // 虽然我们总说C#中要注意减少new的使用，但是有时候就是无法避免的，这里要返回一个Vector3，不用new那上哪去找一个Vector3来呢？
-        return new Vector3(axis.x, 0, axis.y);
-    }
-
-    // 校正受死区影响的输入值
-    protected float RemapToDeadzone(float value, float deadzone)
-    {
-        // 由于死区的输入是无效的，所以我们要换算一下有效输入的比例，你可以画个数轴看看，假设死区是0.1，那么在[0, 1]上，有效的输入区间是[0.1, 0.9]，如果我们拿到一个输入是0.6，显然我们需要换算一下它在有效输入区间上的比例是多少，所以让它们都减去死区的值，就能算出来了。
-        // 当 value > 0, 有效输入区间为[deadzone, 1]
-        // 当 value < 0, 有效输入区间为[-1, -deadzone]
-        return (value - (value > 0 ? -deadzone : deadzone)) / (1-deadzone);
-    }
     
-    // 既然角色要移动，我们就要算出来相机要旋转的角度，设置相机旋转后的方向，让人物移动方向跟随相机朝向旋转，这里可以理解为相机充当人物眼睛
+    // 既然角色要移动，我们就要算出来相机要旋转的角度，设置相机旋转后的方向，让人物移动方向跟随相机朝向旋转，
+    // 这里可以理解为相机充当角色眼睛，所以相机转向哪，角色将往哪走
     public virtual Vector3 GetMovementCameraDirection()
     {
         // 首先我们获取人物移动的方向
         var direction = GetMovementDirection();
+        
         // 如果输入是有效输入
         if (direction.sqrMagnitude > 0)
         {
             // 我们拿到当前的rotation是一个 绕y轴正方向旋转m_camera.transform.eulerAngles.y度 的四元数
             var rotation = Quaternion.AngleAxis(m_camera.transform.eulerAngles.y, Vector3.up);
+            
             // 我们知道，我们输入进来的direction是键盘wasd或者手柄摇杆给的一个值，它放在Vector3中是以 (x, 0, y) 的方式呈现的。
             // 那么既然要改变方向，我们肯定不能直接把键盘输入的值放进去改，而是键盘按了键，要计算出来一个改变后的方向
             // 四元数和向量相乘表示这个向量按照这个四元数进行旋转之后得到的新的向量。也就是说输入进来的这个向量要 绕y轴正方向旋转m_camera.transform.eulerAngles.y的角度
+            // 相当于旋转向量
             direction = rotation * direction;
             // 我们只需要得到旋转后向量的方向就行了，因为人物的速度我们是要在人物属性中规定的，这里只需要方向，不需要长度。
             direction = direction.normalized;
         }
 
         return direction;
+    }
+    
+    public virtual Vector3 GetLookDirection()
+    {
+        // 获取鼠标返回的值
+        var value = m_look.ReadValue<Vector2>();
+        
+        // 判断是不是用鼠标进行的输入
+        if (IsLookingWithMouse())
+        {
+            // 是的话就把鼠标输入返回
+            return new Vector3(value.x, 0, value.y);
+        }
+        
+        // 否则返回经过死区计算的值（比如手柄输入）
+        return GetAxisWithCrossDeadZone(value);
     }
     
     public virtual bool GetRun()
@@ -117,34 +152,6 @@ public class PlayerInputManager : MonoBehaviour
         return m_jump.WasReleasedThisFrame();
     }
     
-    public virtual Vector3 GetLookDirection()
-    {
-        // 获取鼠标返回的值
-        var value = m_look.ReadValue<Vector2>();
-        
-        // 判断是不是用鼠标进行的输入
-        if (IsLookingWithMouse())
-        {
-            // 是的话就把鼠标输入返回
-            return new Vector3(value.x, 0, value.y);
-        }
-        
-        // 否则返回经过死区计算的值（比如手柄输入）
-        return GetAxisWithCrossDeadZone(value);
-    }
-    public virtual bool IsLookingWithMouse()
-    {
-        // 判断鼠标是否正在激活该动作
-        if (m_look.activeControl == null)
-        {
-            // 说明不是鼠标输入
-            return false;
-        }
-        
-        // 否则看看设备名是不是鼠标
-        return m_look.activeControl.device.name.Equals(k_mouseDeviceName);
-    }
-    
     public virtual bool GetPauseDown()
     {
         // 返回是否按下
@@ -174,13 +181,6 @@ public class PlayerInputManager : MonoBehaviour
         }
     }
 
-    protected void OnEnable()
-    {
-        actions?.Enable();
-    }
- 
-    protected void OnDisable()
-    {
-        actions?.Disable();
-    }
+    protected void OnEnable() => actions?.Enable();
+    protected void OnDisable() => actions?.Disable();
 }

@@ -83,7 +83,7 @@ public class PlayerCamera : MonoBehaviour
         m_cameraDistance = maxDistance;
         m_cameraTargetPitch = initialAngle;
         m_cameraTargetYaw = player.transform.rotation.eulerAngles.y;
-        m_cameraTargetPosition = player.unsizePosition + Vector3.up * heightOffset; // 跟随的点就是player未变化高度前的坐标加上一个偏移量。我们不希望蹲下的时候相机也跟着往下突然移动。
+        m_cameraTargetPosition = player.unsizedPosition + Vector3.up * heightOffset; // 跟随的点就是player未变化高度前的坐标加上一个偏移量。我们不希望蹲下的时候相机也跟着往下突然移动。
         
         // 让相机先到人物那里去。
         MoveTarget();
@@ -165,7 +165,7 @@ public class PlayerCamera : MonoBehaviour
     protected virtual void HandleOffset()
     {
         // 获取目标点
-        var target = player.unsizePosition + Vector3.up * heightOffset;
+        var target = player.unsizedPosition + Vector3.up * heightOffset;
         // 记录一下之前的目标点
         var previousPosition = m_cameraTargetPosition;
         // 获取目标的高度

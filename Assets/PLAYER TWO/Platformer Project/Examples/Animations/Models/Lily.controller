@@ -1514,7 +1514,7 @@ AnimatorStateTransition:
   serializedVersion: 3
   m_TransitionDuration: 0.08876936
   m_TransitionOffset: 0
-  m_ExitTime: 0
+  m_ExitTime: 7.0373307e-10
   m_HasExitTime: 0
   m_HasFixedDuration: 1
   m_InterruptionSource: 3

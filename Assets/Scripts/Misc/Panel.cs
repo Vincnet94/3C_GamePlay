@@ -22,7 +22,7 @@ public class Panel : MonoBehaviour, IEntityContact
     
     public bool activated { get; protected set; }
 
-    protected void Start()
+    protected virtual void Start()
     {
         // 首先，这个挂载了此脚本的物体标签得是Panel
         gameObject.tag = GameTags.Panel;
@@ -31,7 +31,7 @@ public class Panel : MonoBehaviour, IEntityContact
         m_audio = GetComponent<AudioSource>();
     }
 
-    protected void Update()
+    protected virtual void Update()
     {
         // 我们要看看到底是谁想激活它，那这两个东西是哪里来的呢？要看最下面的两个函数
         // 那么拿到这两个collider之后，它们中有一个存在就说明可以被触发，进入判断

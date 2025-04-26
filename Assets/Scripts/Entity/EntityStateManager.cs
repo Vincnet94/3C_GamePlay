@@ -13,18 +13,20 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
     
     protected List<EntityState<T>> m_list = new List<EntityState<T>>(); // 状态列表
     protected Dictionary<Type, EntityState<T>> m_states = new Dictionary<Type, EntityState<T>>();   // 如果我们想拿到状态列表里面的某个状态，就需要遍历状态列表，那样性能损耗太大了，所以使用一个字典来保存
-    public EntityState<T> current { get; protected set; }   // 当前有什么状态
-    public T entity { get; protected set; } // 谁，Player or Enemy
-    
+   
+    public T entity { get; protected set; } // 哪个实体，Player or Enemy
+    public EntityState<T> current { get; protected set; }   // 当前是什么状态
     public EntityState<T> last { get; protected set; } // 我们要记录上一个状态是什么，我们有时候需要做一些功能时会用到。假如实体现在在空中，你要知道它是因为什么在空中，被人打倒空中了还是自己跳起来在空中了，才好执行下一步去切换不同的状态。
     public int lastIndex => m_list.IndexOf(last);
-    public int index => m_list.IndexOf(current);
+    public int index => m_list.IndexOf(current);       // 当前状态索引
+    
     
     // 初始化这个列表和字典
     protected virtual void InitializedStates()
     {
         // 这是已经声明的抽象方法，直接使用
         m_list = GetStateList();
+        
         // 遍历列表，将状态存入字典，如果有相同状态就不存了。
         foreach (var state in m_list)
         {
@@ -49,23 +51,12 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
         this.entity = GetComponent<T>();
     }
     
-    protected virtual void Start()
+    protected virtual void Start() // 这里一定要改成protected or public
     {
         // 在开始时初始化实体
-        InitializedEntity();
-        
+        InitializedEntity();    // 真正能够执行，是因为挂载了子类PlayerStateManager，它继承所有非私有成员、方法，一运行， 由于 子类没有重写 Start 方法，所以实际上调用的是从 父类继承过来的 Start 方法
         // 在开始时初始化状态列表
         InitializedStates();
-    }
-
-    public virtual void Contact(Collider other)
-    {
-        // 当当前状态不是空 且 没有暂停时
-        if (current != null && Time.timeScale > 0)
-        {
-            // 触发当前状态的OnContact函数，这需要在EntityState中声明
-            current.Contact(entity, other);
-        }
     }
     
     // 在状态管理器中，对状态进行调用。
@@ -107,6 +98,16 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
             // 改变状态并进入
             current = toState;
             current.Enter(entity);
+        }
+    }
+    
+    public virtual void Contact(Collider other)
+    {
+        // 当当前状态不是空 且 没有暂停时
+        if (current != null && Time.timeScale > 0)
+        {
+            // 触发当前状态的OnContact函数，这需要在EntityState中声明
+            current.Contact(entity, other);
         }
     }
     

@@ -31,7 +31,7 @@ public abstract class EntityState<T> where T : Entity<T>
         timeSinceEntered += Time.deltaTime; // 状态中就需要每帧加时间了
     }
     
-    public void Contact(T entity, Collider other) // 在状态中
+    public void Contact(T entity, Collider other) // 
     {
         OnContact(entity, other);
     }

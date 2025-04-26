@@ -22,7 +22,14 @@ public abstract class Entity : MonoBehaviour
     }
     
     // 这玩意是干嘛的，假如我们之后做了一些buff，给人物上了给加速buff，那他转身跑路的速度都得加快，在这里留个口子，到时候改这些系数就行了
-    public float turningDragMultiplier { get; set; } = 1f;  // C# 6.0支持法自动属性支持直接初始化
+    // C# 6.0支持法自动属性支持直接初始化，相当于
+    // private float _turningDragMultiplier = 1f;
+    // public float turningDragMultiplier
+    // {
+    //     get { return _turningDragMultiplier; }
+    //     set { _turningDragMultiplier = value; }
+    // }
+    public float turningDragMultiplier { get; set; } = 1f;
     public float topSpeedMultiplier { get; set; } = 1f;
     public float accelerationMultiplier { get; set; } = 1f;
     public float decelerationMultiplier { get; set; } = 1f;
@@ -34,20 +41,25 @@ public abstract class Entity : MonoBehaviour
     public float lastGroundTime { get; protected set; } // 上一次在地面上是什么时候
     public float originHeight { get; protected set; }    // 实体的原始高度，因为有些时候实体进行一些动作比如蹲下的时候，高度会变化，这里记录它的原始高度
     
+    
     public CharacterController controller { get; protected set; }
-    public float height => controller.height;   // 相当于get属性 角色的controller的高度，就是CharacterController创建出来的那个胶囊体的高度。
+    public float height => controller.height;   // 相当于只有get属性 角色的controller的高度，默认为2，就是CharacterController创建出来的那个胶囊体的高度。
     public float radius => controller.radius;   // 胶囊体两端半球的半径
     public Vector3 center => controller.center; // 胶囊体的中心点坐标，注意这里是相对坐标，一般情况下是(0,0,0)
     public Vector3 position => transform.position + center; // 获取人物坐标再加上胶囊体中心的坐标
+    
     // controller.stepOffset：台阶偏移量，以米为单位，高度低于该值的台阶不会阻挡前进
-    // setPosition 是 角色当前位置坐标减去 y 坐标中的 height * 0.5f - controller.stepOffset 的值。
-    // 你可以想象为：这个stepPosition在角色的position，然后它的y坐标减去了自身高度的一半，由于position实际上在角色的中心，所以现在stepPosition在角色脚下。然后它又减去了stepOffset，所以它就是在角色下方stepoffset的距离的位置。
+    // setPosition 是 角色当前位置坐标 减去 y 坐标中的 height * 0.5f - controller.stepOffset 的值。它是一个点
+    // transform.up 与斜坡无关，如果角色没有发生 x or z旋转，那么始终向上，与Y轴正方向一致
+    // 只要小于setPosition，角色就能走过去，否则需要跳跃，如，初始：（0，3，0） - （0，1，0） * （2*0.5 - 0.3） = （0，2.3，0），而地板高为2，所以实际为（0，0.3，0）
     public Vector3 stepPosition => position - transform.up * (height * 0.5f - controller.stepOffset);
-    // 计算实体未变化size的坐标。就是把坐标从当前实体中心调整到原来的实体中心
-    public Vector3 unsizePosition => position - transform.up * (height * 0.5f - originHeight * 0.5f); 
     
+    // 获取实体忽略任何碰撞体大小调整后的位置
+    // 一般 position，y 与 transform.up * height * 0.5f 相抵消，
+    // 如：初始position（0，1，0）、hight = 2，蹲下后position（0,0.5,0）、hight = 1
+    public Vector3 unsizedPosition => position - transform.up * height * 0.5f + transform.up * originHeight * 0.5f; 
     
-    protected readonly float m_groundOffset = 0.1f; // 与地面的偏移量，用于使用射线检测来判断实体是否在地面上，因为是常量，就要设置一个readonly防止别人改动它
+    protected readonly float m_groundOffset = 0.1f; // 为了提高地面检测的稳定性和准确性，避免因浮点数误差和复杂地面情况导致的误判。通过增加一定的检测距离，能够确保角色在各种情况下都能正确地检测到地面。
     protected Collider[] m_contactBuffer = new Collider[10];    // 用于存储与当前实体发生重叠的碰撞器（Collider）信息
     
     
@@ -57,7 +69,7 @@ public abstract class Entity : MonoBehaviour
         int layer = Physics.DefaultRaycastLayers,
         QueryTriggerInteraction queryTriggerInteraction = QueryTriggerInteraction.Ignore)
     {
-        // 算出我们要发射的射线长度，这里为啥要减去半径呢，是因为球形射线检测的时候发射的是一个带一个半球的圆柱体，具体可以看代码块后附上的链接，实际上检测的就是人物脚下offset距离碰到地面没有。
+        // 算出我们要发射的射线长度，这里为啥要减去半径呢，是因为球形射线检测的时候发射的是一个带一个半球的圆柱体，实际上检测的就是人物脚下offset距离碰到地面没有。
         // 射线长度，等于0.6
         var castDistance = Mathf.Abs(distance - radius);
         
@@ -71,7 +83,7 @@ public abstract class Entity : MonoBehaviour
     {
         // hit.point 是 世界空间中射线命中碰撞体的撞击点。
         // 工具函数，
-        // 判断： 射线碰撞点是否在台阶偏移点下方 && 射线碰撞点的法线向量于y轴正方向的夹角是否小于角色控制器的坡度限制
+        // 判断： 射线碰撞点是否在台阶偏移点下方 && 射线碰撞点的法线向量 与 y轴正方向的夹角是否小于角色控制器的坡度限制
         // 应用： 判断能否跨越台阶 && 判断角色着陆时所在地面的坡度是否在可接受范围内
         return IsPointUnderStep(hit.point) && Vector3.Angle(hit.normal, Vector3.up) < controller.slopeLimit;
     }
@@ -79,7 +91,7 @@ public abstract class Entity : MonoBehaviour
     // 看函数名就知道了，我们有时候发射的射线碰到的坐标有可能在台阶下面，但是人物实际上在台阶上面
     public virtual bool IsPointUnderStep(Vector3 point)
     {
-        // 返回值：台阶偏移点如果在射线碰撞坐标的上方，就是true
+        // 返回值：台阶偏移点如果在射线碰撞坐标的上方，就是true，（我们希望是true，这样角色能正常落地）
         return stepPosition.y > point.y;
     }
 
@@ -145,12 +157,12 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         {
             controller = gameObject.AddComponent<CharacterController>();
         }
+        
         // 对它的基础属性进行一些设置
-        controller.skinWidth = 0.005f;
-        controller.minMoveDistance = 0;
+        controller.skinWidth = 0.005f;      // 建议设置为半径的10%。通俗来说就是角色可以和刚体穿模多少，默认半径0.05
+        controller.minMoveDistance = 0;     // 大多数情况下为0，可以用来减少抖动
         originHeight = controller.height;
     }
-    
     
     protected virtual void Awake()
     {
@@ -191,20 +203,19 @@ public abstract class Entity<T> : Entity where T : Entity<T>
     // 检测是否在地面上
     protected virtual void HandleGround()
     {
-        // 首先我们要计算角色离地面的高度，这个高度就是角色的controller的高度 * 0.5 再加上人物和地面的偏移量。这个偏移量是个常量。所以我们在上面声明这两个参数
+        // 首先我们要计算角色离地面的高度，这个高度就是角色的controller的高度 * 0.5 再加上地面的偏移量。这个偏移量是个常量。所以我们在上面声明这两个参数
         // 等于1.1
         var distance = (height * 0.5f) + m_groundOffset;   
         // 我们需要检测现在角色脚下的情况，但是我们还需要拿到射线都碰到了什么以便以后使用，所以需要再封装一层函数。
         // 这里的判断是如果脚下有东西 且 垂直速度小于等于0，即有可能待机，有可能正在下落，如：
-        // 1. 实体从高处跳下即将落地时，返回true
+        // 1. 实体下落时即将接触地面，返回true
         // 2. 实体在地面上静止，返回true 
-        // 3. 实体向上跳跃，返回false
         if (SphereCast(Vector3.down, distance, out var hit) && verticalVelocity.y <= 0)
         {
             // 如果角色不在地面上
             if (!isGrounded)
             {
-                // 当角色即将落地时，这里要检测是否可以正常落地
+                // 第一种情况：当角色即将落地时，这里要检测是否可以正常落地
                 if (EvaluateLanding(hit))
                 {
                     // 正常落地，就进入落地函数
@@ -219,7 +230,8 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         }
         else
         {
-            // 如果脚下没东西 或者 垂直速度大于0（人物在跳跃/上升），执行离开地面的函数
+            // 如果脚下没东西 或者 垂直速度大于0，执行离开地面的函数
+            // 如：人物在跳跃 or 被吹上升
             ExitGround();
         }
     }
@@ -284,7 +296,7 @@ public abstract class Entity<T> : Entity where T : Entity<T>
     {
         // 同样的，由于算这些数据很费劲啊，如果输入的移动方向无效的话就不要算了
 
-        // 要注意的是，一层一层往上看，我们传进来的这个direction是个单位向量，而且它的y值是0，也就是说它实际上是我们要达到的目标朝向。
+        // 要注意的是，一层一层往上看，我们传进来的 ___这个direction是个单位向量___，而且它的y值是0，也就是说它实际上是我们要达到的目标朝向。
         // 但是我们就一定要转到direction所指的方向去吗？
         // 不是的，我们只是目标是这个方向，然后给人物这个方向的加速度，让人物自己去转动，一旦我们的输入停止，加速度就不加了，这样它就可以平滑的转向移动了。
 
@@ -293,6 +305,7 @@ public abstract class Entity<T> : Entity where T : Entity<T>
             // 这个speed是direction与侧向速度的点积，很容易发现两个向量的y值都是0，所以得到的speed实际上是xz面上这两个向量夹角的余弦值。
             // 这个余弦值 如果 等于-1，说明这两个向量方向相反，如果等于1，则说明它们方向相同，如果等于0，则说明是垂直的。
             // 这个lateralVelocity是侧向速度，它的方向代表惯性的方向，它的模长代表在这个方向上的速度。
+            // 同理，speed 看作是 direction 的有效速度值（速率）
             var speed = Vector3.Dot(direction, lateralVelocity);
             
             // 我这里没跟课程一样，我把这个变量命名为newVelocity，不要跟我们在类里声明的velocity重名，目的是方便理解这个velocity到底是什么东西。光说这个速率太朦胧太模糊了。
@@ -300,14 +313,13 @@ public abstract class Entity<T> : Entity where T : Entity<T>
             // 那你很容易看出来，direction是单位向量，乘以speed，也就是说newVelocity就是在输入方向上的速度，它的模长代表它在这个方向上的速度值。
             // 假设我们要转个小弯，那这个newVelocity实际上就是我们在新的方向上获得的速度向量。
             var newVelocity = direction * speed;
-            // 这就很简单了，就是算了一个新向量出来，因为你毕竟要转向到新的方向上去，你得有个反方向调整，所以是 lateralVelocity - newVelocity
+            // 这就很简单了，就是算了一个新向量出来，因为你毕竟要转向到新的方向上去，你得有个反方向调整，克服惯性，所以是 lateralVelocity - newVelocity
             // 比如，角色原本朝着左边移动，现在要转向右边，turningVelocity 就体现了从向左的速度转变到向右的速度过程中所需要的额外速度
             var turningVelocity = lateralVelocity - newVelocity;
             // 这是转向的阻力衰减，这和后面的Vector3.MoveTowards有关系，目的是平滑衰减
             var turningDelta = turningDrag * turningDragMultiplier * Time.deltaTime;
             // 目标最高速度，最高速度乘倍乘系数
             var targetTopSpeed = topSpeed * topSpeedMultiplier;
-
             
             // lateralVelocity.magnitude相当于lateralVelocity向量的模长，越长代表侧向速度越快
             // 让它和最高速度进行比较，如果没有到最高速度（那么可以对它进行加速）或者 它在倒退时（speed < 0 说明新的方向在原来方向的反方向）
@@ -333,11 +345,11 @@ public abstract class Entity<T> : Entity where T : Entity<T>
     public virtual void FaceDirection(Vector3 direction, float degreesPerSpeed)
     {
         // 如果侧向速度不为0
-        if (direction != Vector3.zero)
+        if (direction.sqrMagnitude > 0)
         {
             // 获取当前的朝向，注意这里是四元数
             var rotation = transform.rotation;
-            // 我们要让他平滑的转动，那就要算出每帧的转动角度，这里用转动速度 * 每帧时间
+            // 我们要让他平滑的转动，那就要算出每帧的转动角度，这里用转动速度 * 每帧时间（单位：秒）
             var rotationDelta = degreesPerSpeed * Time.deltaTime;
             // 目标方向就是我们侧向速度的方向，因为平滑转动要随着侧向速度的改变而改变，所以让他绕y轴正方向进行旋转。
             var target = Quaternion.LookRotation(direction, Vector3.up);
@@ -349,7 +361,7 @@ public abstract class Entity<T> : Entity where T : Entity<T>
     
     public virtual void Decelerate(float deceleration)
     {
-        // 这是每帧要减掉的速度
+        // 这是每帧要减掉的速度，根据动量定理 mv = ft，又因为是CharacterController，所以不考虑m
         var delta = deceleration * decelerationMultiplier * Time.deltaTime;
         
         // 让侧向速度的模长减少delta，相信你看了前面的文档对这些向量的解释，到这里已经不需要再赘述了。

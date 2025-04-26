@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+// 刹车状态
 public class BrakePlayerState : PlayerState
 {
     protected override void OnEnter(Player entity)
@@ -27,6 +28,5 @@ public class BrakePlayerState : PlayerState
 
     protected override void OnContact(Player entity, Collider other)
     {
-        
     }
 }

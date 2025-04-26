@@ -6,12 +6,12 @@ public class Player : Entity<Player>
 {
     public PlayerEvents playerEvents;
     public PlayerInputManager inputs { get; protected set; }
-    public PlayerStatsManager stats { get; protected set; } // 这就是实体的属性，只不过我们特化了Player，以后怪物是不是也会有这个属性呢？
+    public PlayerStatsManager stats { get; protected set; }
     
-  
     public int jumpCounter { get; protected set; }  // 这是跳跃计数器
     public bool holding { get; protected set; } // 这个属性判断人物是不是在墙上挂着
     public Health health { get; protected set; }
+    
     
     protected virtual void InitializedInputs() => inputs = GetComponent<PlayerInputManager>();
     protected virtual void InitializedStats() => stats = GetComponent<PlayerStatsManager>();
@@ -26,6 +26,7 @@ public class Player : Entity<Player>
         InitializeTag();
         InitializeHealth();
     }
+    
     
     public virtual void Accelerate(Vector3 direction)
     {
@@ -60,7 +61,6 @@ public class Player : Entity<Player>
     
     public virtual void Friction()
     {
-        // 这个摩擦力我们没有声明，那就去PlayerStats里面加上
         Decelerate(stats.current.friction);
     }
     

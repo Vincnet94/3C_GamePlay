@@ -6,14 +6,13 @@ using UnityEngine;
 public class PlayerAnimator : MonoBehaviour
 {
     [Serializable]
-    public class ForcedTransition       // 为什么要搞这个内部类，为了不让状态机连线变多
+    public class ForcedTransition       // 强制转换动画，为什么要搞这个内部类，为了不让状态机连线变多
     {
         public int fromStateId;         // 切换状态时是从哪个状态机来的
         public int animatorLayer;       // 哪一个动画层
         public string toAnimationState; // 要变到哪个动画
     }
-    public List<ForcedTransition> forcedTransitions;// 这是我们的动画列表，等一会要在Unity中给它添加一些内容
-    
+    public List<ForcedTransition> forcedTransitions;    // 这是我们的动画列表，等一会要在Unity中给它添加一些内容
     protected Dictionary<int, ForcedTransition> m_forcedTransisions;    // 动画状态的字典，键是fromStateId，值是对应的ForcedTransition
     
     // 与动画机中相对应的变量名
@@ -52,15 +51,10 @@ public class PlayerAnimator : MonoBehaviour
     protected void Start()
     {
         // 初始化这些东西
-        // 先进入这个函数看看它都干了什么
         InitializePlayer();
-        // 同样的，再进入这个函数看看它干了些什么
         InitializedForcedTransitions();
-        // 哈希变量的初始化
         InitializedParametersHash();
-        // 初始化触发
         InitializedAnimatorTrigger();
-        // 随后我们去看LateUnpdate
     }
     
     protected void LateUpdate()
@@ -74,13 +68,25 @@ public class PlayerAnimator : MonoBehaviour
         m_player = GetComponent<Player>();
         // 这里弄一个委托，在动画变化的时候加入HandleForcedTransitions函数监听。
         m_player.states.events.onChange.AddListener(HandleForcedTransitions);   
-        // 要注意UnityEvent和 C# 中event的不同
+    }
+    // 动画变化时执行的函数
+    protected virtual void HandleForcedTransitions()
+    {
+        // 这里需要知道它最后一个状态是什么。这里获取它的索引。
+        var lastStateIndex = m_player.states.lastIndex;
+
+        if (m_forcedTransisions.ContainsKey(lastStateIndex))
+        {
+            var layer = m_forcedTransisions[lastStateIndex].animatorLayer;
+            animator.Play(m_forcedTransisions[lastStateIndex].toAnimationState, layer);
+        }
     }
     
     protected virtual void InitializedForcedTransitions()
     {
         // 首先我们的字典是没有初始化的，它是空的，所以我们必须new一个用。
         m_forcedTransisions = new Dictionary<int, ForcedTransition>();
+        
         // 遍历我们在Unity中设置好的这个list，看看里面有没有有用的信息
         foreach (var transition in forcedTransitions)
         {
@@ -107,27 +113,19 @@ public class PlayerAnimator : MonoBehaviour
         m_isHoldingHash = Animator.StringToHash(isHoldingName);
         m_onStateChangedHash = Animator.StringToHash(onStateChangedName);
     }
-
+    
+    // 暂时用不上
     protected virtual void InitializedAnimatorTrigger()
     {
         // 在状态变化时，我们要切换动画的状态，所以给它加入一个监听函数。
         // 这里使用了匿名函数的方式设置了监听函数
         // 它干了什么呢？就是在状态变化时，将动画机中的“onStateChanged”trigger变量改变，达到动画切换的目的。
-        m_player.states.events.onChange.AddListener(() => animator.SetTrigger(m_onStateChangedHash));
+        m_player.states.events.onChange.AddListener(() =>
+        {
+            animator.SetTrigger(m_onStateChangedHash);
+        });
     }
     
-    // 动画变化时执行的函数
-    protected virtual void HandleForcedTransitions()
-    {
-        // 这里需要知道它最后一个状态是什么。这里获取它的索引。
-        var lastStateIndex = m_player.states.lastIndex;
-
-        if (m_forcedTransisions.ContainsKey(lastStateIndex))
-        {
-            var layer = m_forcedTransisions[lastStateIndex].animatorLayer;
-            animator.Play(m_forcedTransisions[lastStateIndex].toAnimationState, layer);
-        }
-    }
     
     protected virtual void HandleAnimatorParameters()
     {
@@ -140,12 +138,14 @@ public class PlayerAnimator : MonoBehaviour
        
         // 这里就是设置对应的参数以改变动画了。这么多的动画参数设置，是为了实现更加真实、流畅、交互性强的动画效果
         animator.SetInteger(m_stateHash, m_player.states.index);
-        animator.SetInteger(m_lastStateHash, m_player.states.lastIndex);
         animator.SetFloat(m_lateralSpeedHash, lateralSpeed);
         animator.SetFloat(m_verticalSpeedHash, verticalSpeed);
+        animator.SetBool(m_isHoldingHash, m_player.holding);
+        
+        // 这些暂时没有在动画状态机设置
+        animator.SetInteger(m_lastStateHash, m_player.states.lastIndex);
         animator.SetFloat(m_lateralAnimationSpeedHash, lateralAnimationSpeed);
         animator.SetInteger(m_jumpCounterHash, m_player.jumpCounter);
         animator.SetBool(m_isGroundedHash, m_player.isGrounded);
-        animator.SetBool(m_isHoldingHash, m_player.holding);
     }
 }

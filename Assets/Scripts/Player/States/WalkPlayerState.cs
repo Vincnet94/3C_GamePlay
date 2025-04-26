@@ -14,20 +14,25 @@ public class WalkPlayerState : PlayerState
 
     protected override void OnStep(Player entity)
     {
+        // 
         entity.Gravity();
         entity.Jump();
         entity.Fall();
         
         // 移动的话就要拿到他相机的方向了，要做一些处理
+        // 单位向量，为(axis.x, 0, axis.y) ，其中 ∈[-1,1]
         var inputDirection = entity.inputs.GetMovementCameraDirection();
+        
         // 同样的，如果是有效输入
         if (inputDirection.sqrMagnitude > 0)
         {
-            // 这个点积的意义就是侧向速度在输入方向上的投影长度，可以理解为在目前输入方向上的速度值，即在inputDirection方向上的速度到底是多少。
+            // 这个点积的意义就是 dot 等于 entity.lateralVelocity 在 inputDirection方向上的投影，即dot 的值代表了 entity.lateralVelocity 在 inputDirection 方向上的分量大小
+            // 假设同向，entity.lateralVelocity 可以分解为 沿inputDirection方向上且模长为dot的向量 + 一个转向阻力向量
+            // 那么就可以将 dot 看作是 inputDirection 的有效速度值
             var dot = Vector3.Dot(inputDirection, entity.lateralVelocity);
             
             // 判断在输入方向上的速度有没有达到这个移动的阈值，如果没有达到这个阈值，那就不需要移动。
-            //（其实你看英文函数命名也能知道，Accelerate是加速度，也就是说我们没有在inputDirection方向上达到移动阈值的速度，那就不给他这个方向上的加速度）
+            // 只要 0<θ<143.2°，就能加速向前走，如果brakeThreshold取-1，就需要实际运动方向与输入方向完全相反，太极端，考虑到惯性只要大于-1都行
             if (dot >= entity.stats.current.brakeThreshold)
             {
                 // 把方向传进去，给这个方向加一个加速度。没写这个函数，所以要去Player里面实现它了。
@@ -38,7 +43,7 @@ public class WalkPlayerState : PlayerState
             }
             else
             {
-                // 到这你应该轻车熟路了，知道该去哪里创建这个状态了。
+                // 按了反方向的键要刹车
                 entity.states.Change<BrakePlayerState>();
             }
         }
