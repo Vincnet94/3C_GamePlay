@@ -10,6 +10,7 @@ public class Player : Entity<Player>
     
     public int jumpCounter { get; protected set; }  // 这是跳跃计数器
     public bool holding { get; protected set; } // 这个属性判断人物是不是在墙上挂着
+    public bool onWater { get; protected set; }
     public Health health { get; protected set; }
     
     
@@ -64,6 +65,11 @@ public class Player : Entity<Player>
         Decelerate(stats.current.friction);
     }
     
+    public virtual void SnapToGround()
+    {
+        SnapToGround(stats.current.snapForce);
+    }
+
     public virtual void Gravity()
     {
         // 当人物不在地面上 且 垂直速度 大于 -重力最高速度时
@@ -151,4 +157,51 @@ public class Player : Entity<Player>
         }
     }
     
+    public virtual void Throw()
+    {
+        if (holding)
+        {
+            var force = lateralVelocity.magnitude * stats.current.throwVelocityMultiplier;
+            //todo
+        
+        }
+    }
+    
+    public override void ApplyDamage(int amount, Vector3 origin)
+    {
+        // 如果 还有血量 且 不在这个受伤之后的无敌时间内
+        if (!health.isEmpty && !health.recovering)
+        {
+            // 扣血
+            health.Damage(amount);
+            
+            // 受伤了要改变人物的方向，需要面对这个危险物，那就算出这个伤害方向
+            var damageDir = origin - transform.position;
+            damageDir.y = 0;
+            damageDir = damageDir.normalized;
+            // 让玩家朝向这个危险物，这个函数和我们之前写的不一样
+            FaceDirection(damageDir);
+            
+            // 重置 速度
+            lateralVelocity = -transform.forward * stats.current.hurtBackwardsForce;
+            // 如果 不是在水上受到伤害的
+            if (!onWater)
+            {
+                // 修改垂直速度
+                verticalVelocity = Vector3.up * stats.current.hurtUpwardsForce;
+                // 改变为受击状态
+                states.Change<HurtPlayerState>();
+            }
+            
+            // 发送受伤事件
+            playerEvents.OnHurt?.Invoke();
+            
+            // 如果血空了，那就要死了
+            if (health.isEmpty)
+            {
+                Throw();
+                playerEvents.OnDie?.Invoke();
+            }
+        }
+    }
 }

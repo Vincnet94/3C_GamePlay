@@ -14,6 +14,7 @@ public class PlayerStats : EntityStats<PlayerStats>
     public float gravity = 38f;             // 常规重力
     public float gravityTopSpeed = 50f;     // 最大下落速度
     public float fallGravity = 65f;         // 下落时的重力，比 gravity 大，为了增强下落手感
+    public float snapForce = 15f;           // 控制角色被拉向地面的力的大小
     
     [Header("Motion Stats")] 
     public float brakeThreshold = -0.8f;    // 刹车阈值
@@ -41,4 +42,11 @@ public class PlayerStats : EntityStats<PlayerStats>
     public float stompDownwardForce = 20f;      // 踩踏攻击时的向下作用力
     public float stompGroundTime = 0.5f;        // 踩踏攻击接触地面后的持续时间
     public float stompGroundLeapHeight = 10f;   // 踩踏攻击接触地面后反弹的高度
+    
+    [Header("Hurt Stats")] 
+    public float hurtBackwardsForce = 5f;       // 受到伤害时，会有一个大小为 5 的力将其向后推动
+    public float hurtUpwardsForce = 10f;        // 受到伤害时，会有一个大小为 10 的力将其向上推动
+    
+    [Header("Pick Throw Stats")] 
+    public float throwVelocityMultiplier = 1.5f;
 }

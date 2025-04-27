@@ -6,6 +6,7 @@ TagManager:
   tags:
   - Ground
   - Panel
+  - Hazard
   layers:
   - Default
   - TransparentFX

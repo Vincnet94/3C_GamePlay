@@ -135,6 +135,20 @@ public abstract class Entity : MonoBehaviour
     {
         // 空着先不写，让子类实现
     }
+    
+    // 这个函数目的是为了获取到与角色的胶囊体 碰撞到 的所有collider
+    public virtual int OverlapEntity(Collider[] result, float skinOffset = 0)
+    {
+        var contactOffset = skinOffset + controller.skinWidth + Physics.defaultContactOffset;
+        var overlapsRadius = radius + contactOffset;
+        var offset = (height + contactOffset) * 0.5f - overlapsRadius;
+        var top = position + Vector3.up * offset;
+        var bottom = position + Vector3.down * offset;
+        
+        // 以上都是在计算检测胶囊体的大小的参数
+        return Physics.OverlapCapsuleNonAlloc(top, bottom, overlapsRadius, result);
+    }
+    
 }
 
 
@@ -270,19 +284,6 @@ public abstract class Entity<T> : Entity where T : Entity<T>
             }
         }
     }
-    // 这个函数目的是为了获取到与角色的胶囊体 碰撞到 的所有collider
-    public virtual int OverlapEntity(Collider[] result, float skinOffset = 0)
-    {
-        var contactOffset = skinOffset + controller.skinWidth + Physics.defaultContactOffset;
-        var overlapsRadius = radius + contactOffset;
-        var offset = (height + contactOffset) * 0.5f - overlapsRadius;
-        var top = position + Vector3.up * offset;
-        var bottom = position + Vector3.down * offset;
-        
-        // 以上都是在计算检测胶囊体的大小的参数
-        return Physics.OverlapCapsuleNonAlloc(top, bottom, overlapsRadius, result);
-    }
-    
     protected virtual void OnContact(Collider other)
     {
         if (other)
@@ -291,6 +292,8 @@ public abstract class Entity<T> : Entity where T : Entity<T>
             states.Contact(other);
         }
     }
+    
+    
     
     public virtual void Accelerate(Vector3 direction, float turningDrag, float acceleration, float topSpeed)
     {
@@ -342,6 +345,18 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         }
     }
     
+    public virtual void FaceDirection(Vector3 direction)
+    {
+        // 如果方向确实存在
+        if (direction.sqrMagnitude > 0)
+        {
+            // 计算出转向四元数
+            var rotation = Quaternion.LookRotation(direction, Vector3.up);
+            // 应用到物体上
+            transform.rotation = rotation;
+        }
+    }
+    
     public virtual void FaceDirection(Vector3 direction, float degreesPerSpeed)
     {
         // 如果侧向速度不为0
@@ -366,5 +381,19 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         
         // 让侧向速度的模长减少delta，相信你看了前面的文档对这些向量的解释，到这里已经不需要再赘述了。
         lateralVelocity = Vector3.MoveTowards(lateralVelocity, Vector3.zero, delta);
+    }
+    
+    public virtual void SnapToGround(float force)
+    {
+        // 如果在地上 且 垂直速度小等于0
+        if (isGrounded && verticalVelocity.y <= 0)
+        {
+            // 给垂直速度一个向下的值
+            verticalVelocity = Vector3.down * force;
+        }
+    }
+
+    public virtual void ApplyDamage(int damage, Vector3 origin)
+    {
     }
 }
