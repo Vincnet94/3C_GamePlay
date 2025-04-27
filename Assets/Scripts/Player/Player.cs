@@ -13,11 +13,20 @@ public class Player : Entity<Player>
     public bool onWater { get; protected set; }
     public Health health { get; protected set; }
     
+    protected Vector3 m_respawnPosition;
+    protected Quaternion m_respawnRotation;
     
     protected virtual void InitializedInputs() => inputs = GetComponent<PlayerInputManager>();
     protected virtual void InitializedStats() => stats = GetComponent<PlayerStatsManager>();
     protected virtual void InitializeTag() => tag = GameTags.Player;
     protected virtual void InitializeHealth() => health = GetComponent<Health>();
+    
+    protected virtual void InitializeRespawn()
+    {
+        // 记录角色的重生位置
+        m_respawnPosition = transform.position;
+        m_respawnRotation = transform.rotation;
+    }
 
     protected override void Awake()
     {
@@ -26,6 +35,7 @@ public class Player : Entity<Player>
         InitializedStats();
         InitializeTag();
         InitializeHealth();
+        InitializeRespawn();
     }
     
     
@@ -203,5 +213,15 @@ public class Player : Entity<Player>
                 playerEvents.OnDie?.Invoke();
             }
         }
+    }
+    
+    public virtual void Respawn()
+    {
+        // 复活了血量就重置了
+        health.Reset();
+        // 重置角色的位置
+        transform.SetPositionAndRotation(m_respawnPosition, m_respawnRotation);
+        // 重生了肯定就改变到 idle 状态
+        states.Change<IdlePlayerState>();
     }
 }

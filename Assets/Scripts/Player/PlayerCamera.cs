@@ -16,8 +16,8 @@ public class PlayerCamera : MonoBehaviour
 
     protected Transform m_target;               // 摄像机要跟随的点
     protected float m_cameraDistance;           // 相机和物体间的距离
-    protected float m_cameraTargetYaw;          // 偏航角
-    protected float m_cameraTargetPitch;        // 俯仰角
+    protected float m_cameraTargetYaw;          // 偏航角（Y）
+    protected float m_cameraTargetPitch;        // 俯仰角（X）
     protected Vector3 m_cameraTargetPosition;   // 目标位置
     protected string k_targetName = "Player Follower Camera Target";    // 摄像机要跟随的点的名称是什么
     
@@ -27,34 +27,35 @@ public class PlayerCamera : MonoBehaviour
     public float heightOffset = 1f;
     
     [Header("Orbit Settings")] 
-    public bool canOrbit = true;                // 能不能根据轨道跟随物体
-    public bool canOrbitWithVelocity = true;    // 能不能垂直滑动
-    public float orbitVelocityMultiplier = 5f;  // 在轨道上滑动的速率倍数
+    public bool canOrbit = true;                // 相机是否允许进行轨道运动（轨道运动指的是相机围绕某个目标（如玩家角色）进行圆周运动，就像卫星围绕行星旋转一样）
+    public bool canOrbitWithVelocity = true;    // 是否允许根据玩家的速度来调整相机的偏航角
+    public float orbitVelocityMultiplier = 5f;  // 相机轨道运动速度的系数
     [Range(0, 90)] public float verticalMaxRotation = 80f;
     [Range(-90, 0)] public float verticalMinRotation = -20f;
     
     [Header("Following Settings")] 
-    public float verticalUpDeadZone = 0.15f;
-    public float verticalDownDeadZone = 0.15f;
-    public float verticalAirUpDeadZone = 4f;
-    public float verticalAirDownDeadZone = 0f;
-    public float maxVerticalSpeed = 18f;
-    public float maxVerticalAirSpeed = 100f;
+    public float verticalUpDeadZone = 0.15f;    // 常规，相机垂直向上移动时的死区范围
+    public float verticalDownDeadZone = 0.15f;  // 常规，相机垂直向下移动时的死区范围
+    public float maxVerticalSpeed = 18f;        // 常规，相机垂直移动的最大速度
+    
+    public float verticalAirUpDeadZone = 4f;    // 当玩家飞行时，相机垂直向上移动时的死区范围
+    public float verticalAirDownDeadZone = 0f;  // 当玩家飞行时，相机垂直向下移动时的死区范围
+    public float maxVerticalAirSpeed = 100f;    // 相机在 “空中” 状态下垂直移动的最大速度
     
 
     // 初始化组件
     protected virtual void InitializeComponents()
     {
-        // 相机要跟随玩家移动，那就得有个Player，在上面声明
+        // 相机要跟随玩家移动，那就得有个Player
         if (!player)
         {
             // 因为这个游戏里只能有一个Player，所以就直接find获取。
             player = FindObjectOfType<Player>();
         }
        
-        m_camera = GetComponent<CinemachineVirtualCamera>();    // 获取脚本挂载对象上的 CinemachineVirtualCamera
+        m_camera = GetComponent<CinemachineVirtualCamera>();
         m_cameraBody = m_camera.AddCinemachineComponent<Cinemachine3rdPersonFollow>();  // 相当于在 CinemachineVirtualCamera 的Body选择 3rdPersonFollow 
-        m_brain = Camera.main.GetComponent<CinemachineBrain>(); // 拿到在主相机上添加的 CinemachineBrain 并保存，
+        m_brain = Camera.main.GetComponent<CinemachineBrain>();
     }
 
     // 初始化相机要跟随的目标
@@ -75,20 +76,21 @@ public class PlayerCamera : MonoBehaviour
         m_camera.LookAt = player.transform;
         
         // 重置一下摄像机相关参数
-        Reset();
+        ResetCamera();
     }
 
-    public virtual void Reset()
+    public virtual void ResetCamera()
     {
         m_cameraDistance = maxDistance;
         m_cameraTargetPitch = initialAngle;
         m_cameraTargetYaw = player.transform.rotation.eulerAngles.y;
-        m_cameraTargetPosition = player.unsizedPosition + Vector3.up * heightOffset; // 跟随的点就是player未变化高度前的坐标加上一个偏移量。我们不希望蹲下的时候相机也跟着往下突然移动。
+        m_cameraTargetPosition = player.unsizedPosition + Vector3.up * heightOffset; // 跟随的点就是player忽略高度的坐标加上一个偏移量。我们不希望蹲下的时候相机也跟着往下突然移动。
         
         // 让相机先到人物那里去。
         MoveTarget();
         
-        //如果UpdateMode设置为ManualUpdate，则从外部脚本显式调用此方法来更新虚拟摄像机并定位主摄像机。对于其他更新模式，此方法是自动调用的，不应该从其他地方调用。
+        //如果UpdateMode设置为ManualUpdate，
+        //Cinemachine 相机不会按照 Unity 的特定生命周期方法自动更新位置和状态，开发者需要手动调用更新方法来刷新相机状态
         m_brain.ManualUpdate();
     }
 
@@ -123,6 +125,7 @@ public class PlayerCamera : MonoBehaviour
                 
                 // 偏航角要和输入的值做加法
                 m_cameraTargetYaw += direction.x * deltaTimeMultiplier;
+                
                 // 俯仰角做减法，你要做加法那就是反转鼠标上下了。
                 m_cameraTargetPitch -= direction.z * deltaTimeMultiplier;
                 // 限制俯仰角的范围，限制在俯仰角最小值和最大值之间
@@ -144,24 +147,25 @@ public class PlayerCamera : MonoBehaviour
             angle -= 360;
         }
         
-        // 然后再限制它的角度
+        // 然后再限制它的角度，如限制在 -90 度到 90 度之间，当前角度为 370 度，
+        // 如果没有上面的逻辑，输出结果为 90f，这不符合预期，因为 370 度实际上等价于 10 度
         return Mathf.Clamp(angle, min, max);
     }
     
-    // 相机偏航变化要随着角色面对的方向进行旋转
+    // 根据玩家的左右运动速度来动态调整相机的水平旋转角度
     protected virtual void HandleVelocityOrbit()
     {
-        // 当 可以通过侧向速度转换 并且 玩家在地面上
+        // 当 允许根据玩家的速度来调整相机的水平旋转角度 并且 玩家在地面上
         if (canOrbitWithVelocity && player.isGrounded)
         {
             // 把玩家坐标从世界坐标转换到本地坐标
             var localVelocity = m_target.InverseTransformVector(player.velocity);
-            // 改变偏航角
+            // 改变偏航角（水平旋转角度）
             m_cameraTargetYaw += localVelocity.x * orbitVelocityMultiplier * Time.deltaTime;
         }
     }
     
-    // 其中用到的一些需要声明的变量就不赘述了，在上面都有声明
+    // 根据玩家的位置和状态，动态调整相机目标位置的垂直高度
     protected virtual void HandleOffset()
     {
         // 获取目标点
@@ -171,7 +175,7 @@ public class PlayerCamera : MonoBehaviour
         // 获取目标的高度
         var targetHeight = previousPosition.y;
         
-        // 如果玩家在地面上 或 能垂直跟踪的状态（之后的功能，现在用不上）
+        // 如果 玩家在地面上 或 处于需要垂直跟随的状态
         if (player.isGrounded || VerticalFollowingStates())
         {
             // 目标点的高度 大于 之前的点的高度 + 安全距离（角色向上运动，如爬杆）
@@ -188,7 +192,7 @@ public class PlayerCamera : MonoBehaviour
                 // 逻辑也是一样的
                 var offset = target.y - previousPosition.y + verticalDownDeadZone;
                 // 往下看肯定是负的
-                targetHeight += Mathf.Max(offset, -maxVerticalSpeed * Time.deltaTime);
+                targetHeight += Mathf.Max(offset, -maxVerticalSpeed * Time.deltaTime);  // 确保相机不会下降得过快
             }
         }
         // 在空中移动鼠标时，就要使用在空中的一套系数了。这就没什么好说的了，跟上面一样
@@ -217,7 +221,7 @@ public class PlayerCamera : MonoBehaviour
     {
         // 初始化组件
         InitializeComponents();
-        // 初始化跟随操作
+        // 初始化相机要跟随的目标
         InitializeFollower();
         // 初始化相机
         InitializeCamera();
@@ -226,11 +230,11 @@ public class PlayerCamera : MonoBehaviour
     // 初始化完事了，我们来看看每一帧都干了些什么
     protected void LateUpdate()
     {
-        // 控制相机俯仰角、偏航角
+        // 获得相机俯仰角、偏航角
         HandleOrbit();
-        // 相机偏航变化要随着角色面对的方向进行旋转（偏航角）
+        // 基于玩家的左右运动速度来调整相机的偏航角
         HandleVelocityOrbit();
-        // 计算相机垂直移动的偏移量
+        // 根据玩家的位置和状态，动态调整相机目标位置的垂直高度
         HandleOffset();
         
         // 改了那么多数据，要应用到相机上面去，让相机进行改变。

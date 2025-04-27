@@ -66,4 +66,10 @@ public class GameLoader : Singleton<GameLoader>
         loadingScreen.Hide();
         OnLoadFinish?.Invoke();
     }
+    
+    public virtual void Reload()
+    {
+        // 重新载入本关就行了
+        StartCoroutine(LoadRoutine(currentScene));
+    }
 }
