@@ -9,7 +9,7 @@ public class Player : Entity<Player>
     public PlayerStatsManager stats { get; protected set; }
     
     public int jumpCounter { get; protected set; }  // 这是跳跃计数器
-    public bool holding { get; protected set; } // 这个属性判断人物是不是在墙上挂着
+    public bool holding { get; protected set; }     // 这个属性判断人物是不是在墙上挂着
     public bool onWater { get; protected set; }
     public Health health { get; protected set; }
     
@@ -77,6 +77,7 @@ public class Player : Entity<Player>
     
     public virtual void SnapToGround()
     {
+        // 贴合地面
         SnapToGround(stats.current.snapForce);
     }
 
@@ -132,7 +133,7 @@ public class Player : Entity<Player>
         } 
 
         // 如果 松开跳跃键 且 跳跃次数大于0 且 垂直速度大于设定最小跳跃高度
-        if (inputs.GetJumpUp() && (jumpCounter > 0) && verticalVelocity.y > stats.current.minJumpHeight)
+        if (inputs.GetJumpUp() && jumpCounter > 0 && verticalVelocity.y > stats.current.minJumpHeight)
         {
             // 重置垂直速度
             verticalVelocity = Vector3.up * stats.current.minJumpHeight;
@@ -157,13 +158,13 @@ public class Player : Entity<Player>
     public virtual void PushRigidbody(Collider other)
     {
         // 如果 这个被顶的物体的最高点不在台阶偏移量之下 且 能够尝试获取到这个被顶物体的刚体
-        if (!IsPointUnderStep(other.bounds.max) && other.TryGetComponent(out Rigidbody rigidbody))
+        if (!IsPointUnderStep(other.bounds.max) && other.TryGetComponent(out Rigidbody otherRigidbody))
         {   
             // 如果没有刚体则说明这个物体是固定在场景中的，不能被推动
             // 计算推力
             var force = lateralVelocity * stats.current.pushForce;
             // 给被顶的物体增加速度，越重加的速度越少（越难被推动）
-            rigidbody.velocity += force / rigidbody.mass * Time.deltaTime;
+            otherRigidbody.velocity += force / otherRigidbody.mass * Time.deltaTime;
         }
     }
     

@@ -8,45 +8,45 @@ using UnityEngine.Events;
 public class Collectable : MonoBehaviour
 {
     [Header("General Settings")]
-    public bool collectOnContact = true;        // 标记该对象是否在接触时被收集
+    public bool collectOnContact = true;        // 是否在接触时被收集
     public GameObject display;                  // 可收集物的模型，不管是金币还是什么道具都是一样的
     public ParticleSystem particle;     
     public float ghostingDuration = 0.5f;       // 指定可收集物品的 “幽灵化” 持续时间。在这个时间段内，物品不能被收集，之后才可以被玩家收集
-    public int times = 1;                       // 该对象可被收集的次数
+    public int times = 1;                       // 可被收集的次数
 
     [Header("Visibility Settings")]
-    public bool hidden;                         // 标记该可收集物品是否初始时隐藏
-    public float quickShowHeight = 2f;          // 当隐藏的可收集物品被触发显示时，它向上移动的高度
+    public bool hidden;                         // 是否初始时隐藏
+    public float quickShowHeight = 2f;          // 隐藏的可收集物品被触发显示时，它向上移动的高度
     public float quickShowDuration = 0.25f;     // 隐藏的可收集物品快速显示的持续时间
     public float hideDuration = 0.5f;           // 隐藏的可收集物品在显示后再次隐藏的延迟时间
 
     [Header("Life Time Settings")] 
-    public bool hasLifeTime;                    // 标记该可收集物品是否有生命周期。如果设置为true，物品会在一定时间后自动消失
+    public bool hasLifeTime;                    // 是否有生命周期。如果设置为true，物品会在一定时间后自动消失
     public float lifeTimeDuration = 5f;
-    protected bool m_vanished;                  // 指示该可收集物品是否已经消失。当物品被收集或生命周期结束时，这个值会被设置为true。
-    protected bool m_ghosting = true;           // 指示该可收集物品是否处于 “幽灵化” 状态。在 “幽灵化” 期间，物品不能被收集。
-    protected float m_elapsedGhostingTime;      // 记录可收集物品处于 “幽灵化” 状态的时间。当这个时间超过ghostingDuration时，“幽灵化” 状态结束，物品可以被收集。
-    protected float m_elapsedLifeTime;          // 记录可收集物品已经存在的时间。如果hasLifeTime为true，当这个时间超过lifeTimeDuration时，物品会自动消失
+    protected bool m_vanished;                  // 是否已经消失。当物品被收集或生命周期结束时，这个值会被设置为true。
+    protected bool m_ghosting = true;           // 是否处于 “幽灵化” 状态。在 “幽灵化” 期间，物品不能被收集。
+    protected float m_elapsedGhostingTime;      // 处于 “幽灵化” 状态的时间。当这个时间超过ghostingDuration时，“幽灵化” 状态结束，物品可以被收集。
+    protected float m_elapsedLifeTime;          // 已经存在的时间。如果hasLifeTime为true，当这个时间超过lifeTimeDuration时，物品会自动消失
 
     [Header("Physics Settings")]
-    public bool usePhysics;                     // 指示该可收集物品是否使用物理模拟。如果设置为true，物品会受到重力和碰撞的影响
-    public float gravity = 15f;                 // 可收集物品受到的重力大小。值越大，物品下落得越快
+    public bool usePhysics;                     // 是否使用物理模拟。如果设置为true，物品会受到重力和碰撞的影响
+    public float gravity = 15f;                 // 受到的重力大小。值越大，物品下落得越快
     public bool randomizeInitialDirection = true;
-    public Vector3 initialVelocity = new Vector3(0, 12, 0); // 可收集物品的初始速度向量。如果randomizeInitialDirection为true，物品会以这个速度向量为基础，随机改变方向。
+    public Vector3 initialVelocity = new Vector3(0, 12, 0); // 初始速度向量。如果randomizeInitialDirection为true，物品会以这个速度向量为基础，随机改变方向。
     public float collisionRadius = 0.5f;
-    public float bounciness = 0.98f;            // 可收集物品的弹性系数。当物品与其他物体碰撞时，碰撞后的速度会乘以这个系数，模拟弹性碰撞
-    public float maxBounceYVelocity = 10f;      // 可收集物品在垂直方向上的最大反弹速度
-    public float minForceToStopPhysics = 3f;    // 当可收集物品的垂直速度小于这个值时，停止物理模拟。这可以防止物品在地面上无限弹跳。
+    public float bounciness = 0.98f;            // 弹性系数。当物品与其他物体碰撞时，碰撞后的速度会乘以这个系数，模拟弹性碰撞
+    public float maxBounceYVelocity = 10f;      // 在垂直方向上的最大反弹速度
+    public float minForceToStopPhysics = 3f;    // 当垂直速度小于这个值时，停止物理模拟。这可以防止物品在地面上无限弹跳。
     protected Collider m_collider;
     protected Vector3 m_velocity;
     
     [Header("Audio Settings")] 
-    public AudioClip clip;
-    public AudioClip collisionClip;
+    public AudioClip clip;                      // 吃金币音效
+    public AudioClip collisionClip;             // 撞墙音效
     protected AudioSource m_audio;
 
     [Space(15)] 
-    public UnityEvent<Player> onCollect;        // 这里这个PlayerEvent是继承UnityEvent<Player> 的类，我们在下面声明它
+    public UnityEvent<Player> onCollect;
 
     protected const int k_verticalMinRotation = 0;      // 前缀k 表示常量
     protected const int k_verticalMaxRotation = 30;
@@ -111,15 +111,15 @@ public class Collectable : MonoBehaviour
 
     protected virtual void HandleGhosting()
     {
-        // 如果在ghosting
+        // 如果是 “幽灵化” 状态
         if (m_ghosting)
         {
-            // 让 流逝ghosting时间 增加
+            // 让 处于 “幽灵化” 状态的时间 增加
             m_elapsedGhostingTime += Time.deltaTime;
-            // 如果 流逝的ghosting时间 大于等于 设定好的ghosting的时间
+            // 如果 处于 “幽灵化” 状态的时间 大于等于 设定好的ghosting的时间
             if (m_elapsedGhostingTime >= ghostingDuration)
             {
-                // 重置 流逝时间
+                // 重置 处于 “幽灵化” 状态的时间
                 m_elapsedGhostingTime = 0;
                 // 停止ghosting
                 m_ghosting = false;
@@ -183,15 +183,16 @@ public class Collectable : MonoBehaviour
                 m_velocity = bounceDirection * magnitude * bounciness;
                 // 反弹得有个度，不能说你速度很快一下弹飞了，所以在二者之间取个最小值
                 m_velocity.y = Mathf.Min(m_velocity.y, maxBounceYVelocity);
-                // 不是player吃了金币，那就播放金币撞墙的音效
-                m_audio.Stop();
-                m_audio.PlayOneShot(collisionClip);
                 // 如果垂直速度到了临界值，我们就得让他停下来了，不能弹个没完没了
                 if (m_velocity.y <= minForceToStopPhysics)
                 {
                     // 关闭这些物理的计算
                     usePhysics = false;
                 }
+                
+                // 不是player吃了金币，那就播放金币撞墙的音效
+                m_audio.Stop();
+                m_audio.PlayOneShot(collisionClip);
             }
         }
         
@@ -225,6 +226,7 @@ public class Collectable : MonoBehaviour
             HandleGhosting();
             // 处理剩余时间
             HandleLeftTime();
+            
             // 如果启用物理效果，也就是这个可收集物会移动，不是固定在一个地方的
             if (usePhysics)
             {
@@ -233,31 +235,6 @@ public class Collectable : MonoBehaviour
                 // 处理滑动相关
                 HandleSweep();
             }
-        }
-    }
-
-    // 这两个是工具函数
-    // 判断当Trigger触发时
-    protected virtual void OnTriggerStay(Collider other)
-    {
-        // 如果收集物在接触的状态了，并且接触这个收集物的collider是player
-        if (collectOnContact && other.CompareTag(GameTags.Player))
-        {
-            // 那么就尝试拿到 player，然后进行金币收集
-            if (other.TryGetComponent<Player>(out var player))
-            {
-                Collect(player);
-            }
-        }
-    }
-    
-    // 画个线
-    protected void OnDrawGizmos()
-    {
-        if (usePhysics)
-        {
-            Gizmos.color = Color.green;
-            Gizmos.DrawWireSphere(transform.position, collisionRadius);
         }
     }
     
@@ -285,7 +262,7 @@ public class Collectable : MonoBehaviour
                 StartCoroutine(QuickShowRoutine());
             }
             
-            // 开启携程 收集金币
+            // 开启携程 不管金币隐藏还是显示，都能收集金币
             StartCoroutine(CollectRoutine(player));
         }
     }
@@ -315,7 +292,7 @@ public class Collectable : MonoBehaviour
         // 关掉金币的碰撞体
         m_collider.enabled = false;
         
-        // 当流逝时间 小于 展示时间 的时候
+        // 当 流逝时间 小于 展示时间 的时候
         while (elapsedTime < quickShowDuration)
         {
             // 算一下展示的进度
@@ -328,8 +305,9 @@ public class Collectable : MonoBehaviour
             yield return null;
         }
         
-        // 调整金币坐标到目标点
+        // while循环结束后，调整金币坐标到目标点
         transform.position = targetPosition;
+        
         // 等待 hideDuration 时间
         yield return new WaitForSeconds(hideDuration);
         // 把金币放回箱子里再让它消失
@@ -337,4 +315,28 @@ public class Collectable : MonoBehaviour
         Vanish();
     }
     
+    // 这两个是工具函数
+    // 判断当Trigger触发时
+    protected virtual void OnTriggerStay(Collider other)
+    {
+        // 如果收集物在接触的状态了，并且接触这个收集物的collider是player
+        if (collectOnContact && other.CompareTag(GameTags.Player))
+        {
+            // 那么就尝试拿到 player，然后进行金币收集
+            if (other.TryGetComponent<Player>(out var player))
+            {
+                Collect(player);
+            }
+        }
+    }
+    
+    // 画个线
+    protected void OnDrawGizmos()
+    {
+        if (usePhysics)
+        {
+            Gizmos.color = Color.green;
+            Gizmos.DrawWireSphere(transform.position, collisionRadius);
+        }
+    }
 }

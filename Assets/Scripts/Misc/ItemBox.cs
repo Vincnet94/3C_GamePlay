@@ -9,11 +9,11 @@ public class ItemBox : MonoBehaviour, IEntityContact // 要继承实体接触的
 {
     // 看一个类首先要看它在程序运行的时候都干了什么，所以首先去看生命周期函数
     
-    public Collectable[] collectables;      // 可收集物列表，在Unity中我们制作预制体的时候可以往里面添加各种道具装在箱子里
-    protected int m_index;                  // collectables 的索引
-    
     public MeshRenderer itemBoxRenderer;
-    public Material emptyItemBoxMaterial;
+    public Material emptyItemBoxMaterial; 
+    public Collectable[] collectables;      // 可收集物列表，在Unity中我们制作预制体的时候可以往里面添加各种道具装在箱子里
+    
+    protected int m_index;                  // collectables 的索引
     protected BoxCollider m_collider;
     protected Vector3 m_initializeScale;
     protected bool m_enabled = true;        // 标记箱子能否被顶
@@ -35,8 +35,9 @@ public class ItemBox : MonoBehaviour, IEntityContact // 要继承实体接触的
                 // 它在箱子里，不能被直接拿到了，让它失活
                 collectable.gameObject.SetActive(false);
             }
-            else // 隐藏了就把接触收集关掉，因为收集判断的碰撞体比箱子大
+            else 
             {
+                // 隐藏了就把接触收集关掉，因为收集判断的碰撞体比箱子大
                 collectable.collectOnContact = false;
             }
         }
@@ -50,7 +51,7 @@ public class ItemBox : MonoBehaviour, IEntityContact // 要继承实体接触的
         // 记录初始化的大小
         m_initializeScale = transform.localScale;
         
-        // 初始化 可收集物
+        // 初始化可收集物
         InitializeCollectables();
     }
 
@@ -59,12 +60,13 @@ public class ItemBox : MonoBehaviour, IEntityContact // 要继承实体接触的
     public void OnEntityContact(Entity entity)
     {
         // 首先判断这个接触ItemBox的实体是不是玩家，是玩家才能弹出金币
-        if (entity is Player player)
+        if (entity is Player player) 
         {
             // 玩家必须从下面跳起来顶这个box才行，所以向上的速度必须大于0，并且接触的地方是箱子的底部。
-            // 这里按照课程的代码去写会有bug，如果起跳碰到箱子边缘，会一次触发多个金币，我这里改为必须是玩家的头顶碰到箱子的底部，就不会有这个bug了
-            if (entity.velocity.y > 0 && entity.position.y + (entity.height * 0.5f) <= m_collider.bounds.min.y)
-            {
+            // 这里按照课程的代码去写会有bug，如果起跳碰到箱子边缘，会一次触发多个金币，我这里改为必须是玩家的头顶碰到箱子的底部，就不会有这个bug了，
+            // 原因是跳太高
+            if (entity.velocity.y > 0 && entity.position.y + entity.height * 0.5f <= m_collider.bounds.min.y)
+            { 
                 // 那就进行金币的收集
                 Collect(player);
             }
@@ -84,8 +86,9 @@ public class ItemBox : MonoBehaviour, IEntityContact // 要继承实体接触的
                 {
                     collectables[m_index].Collect(player);
                 }
-                else // 否则激活它
+                else 
                 {
+                    // 否则激活它
                     collectables[m_index].gameObject.SetActive(true);
                 }
                 

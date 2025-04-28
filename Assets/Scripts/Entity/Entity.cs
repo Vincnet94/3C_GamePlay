@@ -60,8 +60,11 @@ public abstract class Entity : MonoBehaviour
     public Vector3 unsizedPosition => position - transform.up * height * 0.5f + transform.up * originHeight * 0.5f; 
     
     protected readonly float m_groundOffset = 0.1f; // 为了提高地面检测的稳定性和准确性，避免因浮点数误差和复杂地面情况导致的误判。通过增加一定的检测距离，能够确保角色在各种情况下都能正确地检测到地面。
-    protected Collider[] m_contactBuffer = new Collider[10];    // 用于存储与当前实体发生重叠的碰撞器（Collider）信息
     
+    protected Collider[] m_contactBuffer = new Collider[10];    // 缓存区，存储与当前Entity发生接触的碰撞体信息
+    
+    
+    // 这些是工具函数
     
     // 这里是我们做射线检测的函数，传入的参数是：
     // 检测的方向，检测的距离，返回碰到的物体信息，检测所在的物理层级（默认是Default），检测该射线是否命中触发器（默认忽略）
@@ -139,13 +142,14 @@ public abstract class Entity : MonoBehaviour
     // 这个函数目的是为了获取到与角色的胶囊体 碰撞到 的所有collider
     public virtual int OverlapEntity(Collider[] result, float skinOffset = 0)
     {
-        var contactOffset = skinOffset + controller.skinWidth + Physics.defaultContactOffset;
-        var overlapsRadius = radius + contactOffset;
-        var offset = (height + contactOffset) * 0.5f - overlapsRadius;
+        var contactOffset = skinOffset + controller.skinWidth + Physics.defaultContactOffset;   // 0 + 0.005 + 0.01 = 0.015
+        var overlapsRadius = radius + contactOffset;    // 0.5 + 0.015 = 0.515
+        var offset = (height + contactOffset) * 0.5f - overlapsRadius;  // 1.0075 - 0.515 = 0.4925，得出point0与中心值的距离
         var top = position + Vector3.up * offset;
         var bottom = position + Vector3.down * offset;
         
-        // 以上都是在计算检测胶囊体的大小的参数
+        // 以上都是在计算检测胶囊体的大小的参数，之所以这么算这些参数，是为了最后让胶囊体比 characterController 范围大一点，这样检测能更准一点
+        // 由于 characterController 在胶囊体范围内，所以会检测到自己
         return Physics.OverlapCapsuleNonAlloc(top, bottom, overlapsRadius, result);
     }
     
@@ -255,7 +259,7 @@ public abstract class Entity<T> : Entity where T : Entity<T>
     {
         // 这里获取到和当前实体接触的所有的碰撞体的数组
         var overlaps = OverlapEntity(m_contactBuffer);
-        // 遍历整个数组
+        
         for (int i = 0; i < overlaps; i++)
         {
             // 如果 碰到的实体不是Trigger 且 碰撞的实体和自身的位置不同
@@ -264,9 +268,9 @@ public abstract class Entity<T> : Entity where T : Entity<T>
                 // 那他们就接触了，这里直接去看OnContact是如何写的
                 OnContact(m_contactBuffer[i]);
                 
-                // 接触完了我们就需要拿到它的监听，这是一个接口，有同样行为的都会被获取到这里，我们知道我们现在只做了一个ItemBox继承了这个接口，如果以后添加了新的东西，那么在同时接触它们的时候，就要把它们的接触后发生的功能全部开启
+                // 接触完了我们就需要拿到它的监听，这是一个接口，有同样行为的都会被获取到这里，
+                // 我们知道我们现在只做了一个ItemBox继承了这个接口，如果以后添加了新的东西，那么在同时接触它们的时候，就要把它们的接触后发生的功能全部开启
                 var listeners = m_contactBuffer[i].GetComponents<IEntityContact>();
-                // 遍历整个数组
                 foreach (var contact in listeners)
                 {
                     // 触发实体的接触，这是我们早就实现的函数。虽然现在只有一个ItemBox有这个功能。ItemBox中只做了它被碰到触发了要做什么，这里做的是判断人如何去触发它。
