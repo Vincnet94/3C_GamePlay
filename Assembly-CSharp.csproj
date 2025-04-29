@@ -57,6 +57,7 @@
     <Compile Include="Assets\Scripts\Misc\Rotator.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerStats.cs" />
     <Compile Include="Assets\Scripts\Player\States\FallPlayerState.cs" />
+    <Compile Include="Assets\Scripts\Misc\Mover.cs" />
     <Compile Include="Assets\Scripts\Level\LevelRespawner.cs" />
     <Compile Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Shared\Scripts\PlayerMove.cs" />
     <Compile Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\Scripting\ScriptingExample.cs" />
@@ -77,6 +78,7 @@
     <Compile Include="Assets\Scripts\Entity\Interfaces\IEntityContact.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerCamera.cs" />
     <Compile Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Shared\Scripts\PlayerMoveOnSphere.cs" />
+    <Compile Include="Assets\Scripts\Misc\Toggle.cs" />
     <Compile Include="Assets\Scripts\Game\Game.cs" />
     <Compile Include="Assets\Scripts\Level\LevelStarter.cs" />
     <Compile Include="Assets\Scripts\Entity\EntityState.cs" />
