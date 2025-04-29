@@ -153,6 +153,9 @@ public abstract class Entity : MonoBehaviour
         return Physics.OverlapCapsuleNonAlloc(top, bottom, overlapsRadius, result);
     }
     
+    public virtual void ApplyDamage(int damage, Vector3 origin)
+    {
+    }
 }
 
 
@@ -397,7 +400,5 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         }
     }
 
-    public virtual void ApplyDamage(int damage, Vector3 origin)
-    {
-    }
+   
 }

@@ -63,7 +63,7 @@ MonoBehaviour:
   gravity: 15
   randomizeInitialDirection: 1
   initialVelocity: {x: 0, y: 12, z: 0}
-  collisionRadius: 0.5
+  collisionRadius: 0.3
   bounciness: 0.98
   maxBounceYVelocity: 10
   minForceToStopPhysics: 3
