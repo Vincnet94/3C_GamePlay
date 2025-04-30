@@ -17,6 +17,7 @@ public class IdlePlayerState : PlayerState
         entity.Gravity();
         entity.Jump();
         entity.Fall();
+        entity.Spin();
         entity.Friction();
         
         // 调用我们上面写好的函数，获取输入的数值 (axis.x, 0, axis.y) ，其中 ∈[-1,1]

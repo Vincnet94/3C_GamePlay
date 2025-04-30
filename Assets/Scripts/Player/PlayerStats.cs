@@ -49,4 +49,11 @@ public class PlayerStats : EntityStats<PlayerStats>
     
     [Header("Pick Throw Stats")] 
     public float throwVelocityMultiplier = 1.5f;
+    
+    [Header("Spin Stats")] 
+    public bool canSpin = true;
+    public bool canAirSpin = true;
+    public int allowedAirSpinCount = 1;
+    public float airSpinUpwardForce = 10f;
+    public float spinDuration = 0.5f;
 }

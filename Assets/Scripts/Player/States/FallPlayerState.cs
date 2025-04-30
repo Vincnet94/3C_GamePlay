@@ -16,9 +16,12 @@ public class FallPlayerState : PlayerState
     {
         // 人在下落的时候肯定要受重力影响
         entity.Gravity();
-
+        entity.SnapToGround();
         // 让角色朝向改变到侧向速度的方向
         entity.FaceDirectionSmooth(entity.lateralVelocity);
+        entity.AccelerateToInputDirection();
+        entity.Jump();
+        entity.Spin();
         
         // 如果人物在地面上，那就不需要掉落，让他变成idle
         if (entity.isGrounded)

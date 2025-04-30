@@ -1445,6 +1445,34 @@ PrefabInstance:
       propertyPath: m_Name
       value: Lily
       objectReference: {fileID: 0}
+    - target: {fileID: 4922176910192492144, guid: 17c2824cac851f744b24235c151ab9db, type: 3}
+      propertyPath: states.Array.data[5]
+      value: HurtPlayerState
+      objectReference: {fileID: 0}
+    - target: {fileID: 4922176910192492144, guid: 17c2824cac851f744b24235c151ab9db, type: 3}
+      propertyPath: states.Array.data[6]
+      value: HurtPlayerState
+      objectReference: {fileID: 0}
+    - target: {fileID: 4922176910192492144, guid: 17c2824cac851f744b24235c151ab9db, type: 3}
+      propertyPath: states.Array.data[7]
+      value: HurtPlayerState
+      objectReference: {fileID: 0}
+    - target: {fileID: 4922176910192492144, guid: 17c2824cac851f744b24235c151ab9db, type: 3}
+      propertyPath: states.Array.data[8]
+      value: HurtPlayerState
+      objectReference: {fileID: 0}
+    - target: {fileID: 4922176910192492144, guid: 17c2824cac851f744b24235c151ab9db, type: 3}
+      propertyPath: states.Array.data[9]
+      value: HurtPlayerState
+      objectReference: {fileID: 0}
+    - target: {fileID: 4922176910192492144, guid: 17c2824cac851f744b24235c151ab9db, type: 3}
+      propertyPath: states.Array.data[10]
+      value: HurtPlayerState
+      objectReference: {fileID: 0}
+    - target: {fileID: 4922176910192492144, guid: 17c2824cac851f744b24235c151ab9db, type: 3}
+      propertyPath: states.Array.data[11]
+      value: SpinPlayerState
+      objectReference: {fileID: 0}
     - target: {fileID: 5880732924936967799, guid: 17c2824cac851f744b24235c151ab9db, type: 3}
       propertyPath: actions
       value: 
@@ -2045,7 +2073,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1326511752070087237, guid: 10ac6dfa2211aef409300e859c7a5950, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1326511752070087238, guid: 10ac6dfa2211aef409300e859c7a5950, type: 3}
       propertyPath: m_RootOrder

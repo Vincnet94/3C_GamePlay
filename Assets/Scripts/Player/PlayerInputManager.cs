@@ -10,6 +10,7 @@ public class PlayerInputManager : MonoBehaviour
     protected InputAction m_jump;
     protected InputAction m_look;
     protected InputAction m_pause;
+    protected InputAction m_spin;
     
     protected float m_movementDirectionUnlockTime;  // 设置一个时间，假如按键的时间短于它，那就不让物体移动，不要让物体太鬼畜
     protected float? m_lastJumpTime;    // 设置为可空类型，是为了更精确地表示 “跳跃时间未记录” 这一状态 以及 计算机对于浮点数无法表示绝对的零，可能0，0000001这样
@@ -26,7 +27,9 @@ public class PlayerInputManager : MonoBehaviour
         m_run = actions["Run"];
         m_jump = actions["Jump"];
         m_look = actions["Look"];
-        m_pause = actions["Pause"];
+        m_pause = actions["Pause"]; 
+        m_spin = actions["Spin"];
+        
     }
     
     public virtual bool IsLookingWithMouse()
@@ -124,11 +127,6 @@ public class PlayerInputManager : MonoBehaviour
     {
         return m_run.IsPressed();
     }
-
-    public virtual bool GetRunUp()
-    {
-        return m_run.WasReleasedThisFrame();
-    }
     
     // 实现跳跃按下时的操作
     public virtual bool GetJumpDown()
@@ -156,6 +154,11 @@ public class PlayerInputManager : MonoBehaviour
     {
         // 返回是否按下
         return m_pause.WasPressedThisFrame();
+    }
+    
+    public virtual bool GetSpinDown()
+    {
+        return m_spin.WasPressedThisFrame();
     }
     
     protected virtual void Awake()

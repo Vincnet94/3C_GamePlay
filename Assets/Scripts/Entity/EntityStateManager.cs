@@ -92,12 +92,21 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
             {
                 // 我们需要让当前状态退出
                 current.Exit(entity);
+                
+                // 加上当前状态退出了要发送的事件
+                events.onExit.Invoke(current.GetType());
+                
                 // 退出的同时记录下当前的状态
                 last = current;
             }
             // 改变状态并进入
             current = toState;
             current.Enter(entity);
+            
+            // 加上进入当前状态发送的事件
+            events.onEnter.Invoke(current.GetType());
+            // 加上状态改变发送的事件
+            events.onChange?.Invoke();
         }
     }
     

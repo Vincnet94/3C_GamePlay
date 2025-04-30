@@ -36,7 +36,15 @@ public class Player : Entity<Player>
         InitializeTag();
         InitializeHealth();
         InitializeRespawn();
+        
+        entityEvents.OnGroundEnter.AddListener(() =>
+        {
+            ResetAirSpins();
+
+        });
     }
+    
+    public virtual void ResetAirSpins() => airSpinCounter = 0;
     
     
     public virtual void Accelerate(Vector3 direction)
@@ -152,6 +160,36 @@ public class Player : Entity<Player>
         
         // 发送跳跃事件
         playerEvents.OnJump?.Invoke();
+    }
+    
+    // 在空中时攻击的次数
+    public int airSpinCounter { get; protected set; }
+
+    public virtual void Spin()
+    {
+        // 能不能在空中攻击 要靠 这些条件判断
+        var canAirSpin = (isGrounded || stats.current.canAirSpin) && airSpinCounter < stats.current.allowedAirSpinCount;
+        // 如果 能攻击 && 能在空中攻击 && 没有挂载墙上 && 检测到攻击输入
+        if (stats.current.canSpin && canAirSpin && !holding && inputs.GetSpinDown())
+        {
+            // 如果不在地面上，那就给空中攻击次数+1
+            if (!isGrounded)
+            {
+                airSpinCounter++;
+            }
+            // 切换到攻击状态
+            states.Change<SpinPlayerState>();
+            
+            playerEvents.OnSpin?.Invoke();
+        }
+    }
+    
+    // 有时候切换了状态，还是需要向前挪动一些距离的
+    public virtual void AccelerateToInputDirection()
+    {
+        // 以摄像机方向为准，向前挪动一些距离（1长度）
+        var inputDirection = inputs.GetMovementCameraDirection();
+        Accelerate(inputDirection);
     }
     
     // 在顶到物体的时候，仅仅把速度设置为0就足够了吗？有没有可能这个被顶的物体也得运动呢  (反向推力)

@@ -133,6 +133,9 @@
     <Compile Include="Assets\Scripts\Misc\Pickable.cs" />
     <Compile Include="Assets\Scripts\Enemy\Enemy.cs" />
     <Compile Include="Assets\Scripts\Misc\Bouyancy.cs" />
+    <Compile Include="Assets\Scripts\Entity\EntityHitbox.cs" />
+    <Compile Include="Assets\Scripts\Entity\EntityStateManagerListener.cs" />
+    <Compile Include="Assets\Scripts\Player\States\SpinPlayerState.cs" />
     <None Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\FadeOutNearbyObjects\FadeOut.shader" />
     <None Include="Assets\PLAYER TWO\Platformer Project\Examples\Shaders\ProjectorMultiply.shader" />
     <None Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\Anywhere Door\ScreenCutoutShader.shader" />

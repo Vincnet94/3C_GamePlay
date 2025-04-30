@@ -7,6 +7,10 @@ PrefabInstance:
   m_Modification:
     m_TransformParent: {fileID: 1326511752070087238}
     m_Modifications:
+    - target: {fileID: 1712773581541265274, guid: c389412acb797ad4ba6fcb13043bd894, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3709282458134962122, guid: c389412acb797ad4ba6fcb13043bd894, type: 3}
       propertyPath: m_RootOrder
       value: 2
@@ -54,6 +58,10 @@ PrefabInstance:
     - target: {fileID: 3709282458134962125, guid: c389412acb797ad4ba6fcb13043bd894, type: 3}
       propertyPath: m_Name
       value: Bouncy Coin
+      objectReference: {fileID: 0}
+    - target: {fileID: 3709282458134962125, guid: c389412acb797ad4ba6fcb13043bd894, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c389412acb797ad4ba6fcb13043bd894, type: 3}
