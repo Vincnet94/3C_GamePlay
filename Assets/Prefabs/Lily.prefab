@@ -66,6 +66,37 @@ Transform:
   m_Father: {fileID: 8371731690180472276}
   m_RootOrder: 1
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2484765183941171421
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7880582783249533037}
+  m_Layer: 0
+  m_Name: Hold Slot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7880582783249533037
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2484765183941171421}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.5, z: 0.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4748570049542105598}
+  m_RootOrder: 3
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3379570966227880671
 GameObject:
   m_ObjectHideFlags: 0
@@ -265,6 +296,7 @@ MonoBehaviour:
     OnDashEnd:
       m_PersistentCalls:
         m_Calls: []
+  pickSlot: {fileID: 7880582783249533037}
 --- !u!114 &4922176910192492144
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -417,7 +449,7 @@ BoxCollider:
   m_GameObject: {fileID: 5829739655351100657}
   m_Material: {fileID: 0}
   m_IsTrigger: 0
-  m_Enabled: 0
+  m_Enabled: 1
   serializedVersion: 2
   m_Size: {x: 1, y: 0.5, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
@@ -616,6 +648,11 @@ PrefabInstance:
 --- !u!4 &1226145457807994390 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 40e21d8ce79cdf04a9168a06cb1ed52e, type: 3}
+  m_PrefabInstance: {fileID: 1625409900557879805}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4748570049542105598 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6298516059911872515, guid: 40e21d8ce79cdf04a9168a06cb1ed52e, type: 3}
   m_PrefabInstance: {fileID: 1625409900557879805}
   m_PrefabAsset: {fileID: 0}
 --- !u!95 &5180274373288227948 stripped

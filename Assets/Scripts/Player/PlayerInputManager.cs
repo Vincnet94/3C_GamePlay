@@ -11,6 +11,8 @@ public class PlayerInputManager : MonoBehaviour
     protected InputAction m_look;
     protected InputAction m_pause;
     protected InputAction m_spin;
+    protected InputAction m_stomp;
+    protected InputAction m_pickAndDrop;
     
     protected float m_movementDirectionUnlockTime;  // 设置一个时间，假如按键的时间短于它，那就不让物体移动，不要让物体太鬼畜
     protected float? m_lastJumpTime;    // 设置为可空类型，是为了更精确地表示 “跳跃时间未记录” 这一状态 以及 计算机对于浮点数无法表示绝对的零，可能0，0000001这样
@@ -29,6 +31,8 @@ public class PlayerInputManager : MonoBehaviour
         m_look = actions["Look"];
         m_pause = actions["Pause"]; 
         m_spin = actions["Spin"];
+        m_stomp = actions["Stomp"];
+        m_pickAndDrop = actions["PickAndDrop"];
         
     }
     
@@ -123,12 +127,6 @@ public class PlayerInputManager : MonoBehaviour
         return GetAxisWithCrossDeadZone(value);
     }
     
-    public virtual bool GetRun()
-    {
-        return m_run.IsPressed();
-    }
-    
-    // 实现跳跃按下时的操作
     public virtual bool GetJumpDown()
     {
         // 当上次跳跃的时间不为空时 且 按键持续时间在范围内
@@ -143,23 +141,15 @@ public class PlayerInputManager : MonoBehaviour
         // 否则不能跳
         return false;
     }
+    
+    
+    public virtual bool GetRun() => m_run.IsPressed();
+    public virtual bool GetJumpUp() => m_jump.WasReleasedThisFrame();      // 检测这一帧跳跃键是否松开
+    public virtual bool GetPauseDown() => m_pause.WasPressedThisFrame();      // 返回是否按下
+    public virtual bool GetSpinDown() => m_spin.WasPressedThisFrame();
+    public virtual bool GetStompDown() => m_stomp.WasPressedThisFrame();
+    public virtual bool GetPickAndDropDown() => m_pickAndDrop.WasPressedThisFrame();
 
-    public virtual bool GetJumpUp()
-    {
-        // 检测这一帧跳跃键是否松开
-        return m_jump.WasReleasedThisFrame();
-    }
-    
-    public virtual bool GetPauseDown()
-    {
-        // 返回是否按下
-        return m_pause.WasPressedThisFrame();
-    }
-    
-    public virtual bool GetSpinDown()
-    {
-        return m_spin.WasPressedThisFrame();
-    }
     
     protected virtual void Awake()
     {

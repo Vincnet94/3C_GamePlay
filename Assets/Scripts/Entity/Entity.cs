@@ -156,6 +156,28 @@ public abstract class Entity : MonoBehaviour
     public virtual void ApplyDamage(int damage, Vector3 origin)
     {
     }
+    
+    // 调用处是这样的：CapsuleCast(transform.forward, stats.current.pickDistance, out var hit)
+    public virtual bool CapsuleCast(Vector3 direction, float distance, int layer = Physics.DefaultRaycastLayers, QueryTriggerInteraction queryTriggerInteraction = QueryTriggerInteraction.Ignore)
+    {
+        return CapsuleCast(direction, distance, out _, layer, queryTriggerInteraction);
+    }
+    // 调用的是这种，上面那种只不过是没有返回hit的同样方法
+    public virtual bool CapsuleCast(Vector3 direction, float distance, out RaycastHit hit, int layer = Physics.DefaultRaycastLayers, QueryTriggerInteraction queryTriggerInteraction = QueryTriggerInteraction.Ignore)
+    {
+        // 这里origin应该是多加了一次center，幸好center是(0，0，0)，不然就算错了
+        // origin是 position 沿 direction 方向移动 radius 距离的点
+        var origin = position - direction * radius /*+ center*/;
+        // 这里offset就是角色胶囊体一半的高度（去掉半球高度的），这是个向量，方向向上
+        var offset = transform.up * (height * 0.5f - radius);
+        // top点就是origin向上挪动胶囊体中 offset的距离，这个点在角色胶囊体圆柱部分的最上面的圆上
+        var top = origin + offset;
+        // bottom 当然就在角色胶囊体圆柱的底部了
+        var bottom = origin - offset;
+        
+        // 由 top 向 bottom 及 radius 确定了一个胶囊体A，向direction方向发射 distance + radius的距离，检测在这个距离内与这个胶囊体A碰撞的所有物体
+        return Physics.CapsuleCast(top, bottom, radius, direction, out hit, distance + radius, layer, queryTriggerInteraction);
+    }
 }
 
 

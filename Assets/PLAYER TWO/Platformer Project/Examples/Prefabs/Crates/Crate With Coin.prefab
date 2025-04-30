@@ -224,12 +224,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d05adcafa941a35459dbda01ba3fca23, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  offset: {x: 0, y: 0.5, z: 0.25}
+  releaseOffset: 0.25
   attackEnemies: 1
   damage: 1
   minDamageSpeed: 5
   autoRespawn: 0
   respawnOnHitHazard: 0
   respawnHeightLimit: -100
+  OnPicked:
+    m_PersistentCalls:
+      m_Calls: []
+  OnRespawn:
+    m_PersistentCalls:
+      m_Calls: []
+  OnReleased:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &8657637855305524039
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -5,13 +5,18 @@ using UnityEngine;
 public class Player : Entity<Player>
 {
     public PlayerEvents playerEvents;
+    
     public PlayerInputManager inputs { get; protected set; }
     public PlayerStatsManager stats { get; protected set; }
+    public Health health { get; protected set; }
+    public Pickable pickable { get; protected set; }    // 捡起的箱子是谁
     
     public int jumpCounter { get; protected set; }  // 这是跳跃计数器
-    public bool holding { get; protected set; }     // 这个属性判断人物是不是在墙上挂着
+    public bool holding { get; protected set; }     // 这个属性判断人物是不是在举东西
     public bool onWater { get; protected set; }
-    public Health health { get; protected set; }
+    public int airSpinCounter { get; protected set; }    // 在空中时攻击的次数
+    
+    public Transform pickSlot;  // 捡起箱子的父节点
     
     protected Vector3 m_respawnPosition;
     protected Quaternion m_respawnRotation;
@@ -161,9 +166,6 @@ public class Player : Entity<Player>
         // 发送跳跃事件
         playerEvents.OnJump?.Invoke();
     }
-    
-    // 在空中时攻击的次数
-    public int airSpinCounter { get; protected set; }
 
     public virtual void Spin()
     {
@@ -208,11 +210,16 @@ public class Player : Entity<Player>
     
     public virtual void Throw()
     {
+        // 拿着东西的时候才能扔
         if (holding)
         {
+            // 扔要有个力，力的大小和人物的速度有关
             var force = lateralVelocity.magnitude * stats.current.throwVelocityMultiplier;
-            //todo
-        
+            // 调用物品的释放方法
+            pickable.Release(transform.forward, force);
+            pickable = null;
+            holding = false;
+            playerEvents.OnThrow?.Invoke();
         }
     }
     
@@ -263,4 +270,66 @@ public class Player : Entity<Player>
         // 重生了肯定就改变到 idle 状态
         states.Change<IdlePlayerState>();
     }
+    
+    public virtual void StompAttack()
+    {
+        // 如果 不在地面 且 没有抓在墙上 且 能重击 且 检测到重击输入
+        if (!isGrounded && !holding && stats.current.canStompAttack && inputs.GetStompDown())
+        {
+            states.Change<StompPlayerState>();
+        }
+    }
+
+    public virtual void PickAndThrow()
+    {
+        // 如果 能捡起东西 且 检测到按下拾取键
+        if (stats.current.canPickUp && inputs.GetPickAndDropDown())
+        {
+            // 如果没有捡起东西
+            if (!holding)
+            {
+                // 检测自己前方拾取距离内是否有东西
+                if (CapsuleCast(transform.forward, stats.current.pickDistance, out var hit))
+                {
+                    // 如果有东西看看是否是可以捡起的东西
+                    if (hit.transform.TryGetComponent(out Pickable pickable))
+                    {
+                        // 如果是就捡起
+                        PickUp(pickable);
+                    }
+                }
+            }
+            else // 如果捡起了东西就丢掉
+            {
+                Throw();
+            }
+        }
+    }
+
+    public virtual void PickUp(Pickable pickable)
+    {
+        // 如果没有在捡起东西 且 （在地面上 或 可以在空中捡起东西）
+        if (!holding && (isGrounded || stats.current.canPickUpAir))
+        {
+            // 捡起
+            holding = true;
+            this.pickable = pickable;
+            // 调用物品的被捡起函数
+            pickable.Pick(pickSlot);
+            // 捡起的东西要重新生成时，需要给它加一个监听函数
+            pickable.OnRespawn.AddListener(RemovePickable);
+            playerEvents.OnPickUp?.Invoke();
+        }
+    }
+
+    public virtual void RemovePickable()
+    {
+        // 如果在捡起的状态下箱子重新生成了，所以就要把手里的东西置空
+        if (holding)
+        {
+            pickable = null;
+            holding = false;
+        }
+    }
+
 }

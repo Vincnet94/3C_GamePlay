@@ -47,13 +47,16 @@ public class PlayerStats : EntityStats<PlayerStats>
     public float hurtBackwardsForce = 5f;       // 受到伤害时，会有一个大小为 5 的力将其向后推动
     public float hurtUpwardsForce = 10f;        // 受到伤害时，会有一个大小为 10 的力将其向上推动
     
-    [Header("Pick Throw Stats")] 
-    public float throwVelocityMultiplier = 1.5f;
-    
     [Header("Spin Stats")] 
     public bool canSpin = true;
     public bool canAirSpin = true;
     public int allowedAirSpinCount = 1;
     public float airSpinUpwardForce = 10f;
     public float spinDuration = 0.5f;
+    
+    [Header("Pick Throw Stats")] 
+    public bool canPickUp = true; 
+    public float throwVelocityMultiplier = 1.5f;
+    public float pickDistance = 0.5f;
+    public bool canPickUpAir = false;
 }

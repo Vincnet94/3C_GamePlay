@@ -14,11 +14,12 @@ public class WalkPlayerState : PlayerState
 
     protected override void OnStep(Player entity)
     {
-        // 
         entity.Gravity();
+        entity.SnapToGround();
         entity.Jump();
         entity.Fall();
         entity.Spin();
+        entity.PickAndThrow(); 
         
         // 移动的话就要拿到他相机的方向了，要做一些处理
         // 单位向量，为(axis.x, 0, axis.y) ，其中 ∈[-1,1]
