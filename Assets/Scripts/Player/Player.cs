@@ -126,6 +126,11 @@ public class Player : Entity<Player>
         }
     }
     
+    protected override bool EvaluateLanding(RaycastHit hit)
+    {
+        return base.EvaluateLanding(hit) && !hit.collider.CompareTag(GameTags.Spring); 
+    }
+    
     public virtual void Jump()
     {
         // 能不能二级跳（多级跳），首先判断跳跃计数器是不是大于0，并且 跳跃次数要小于设定的最多跳跃次数
@@ -135,7 +140,7 @@ public class Player : Entity<Player>
         var canCoyoteJump = (jumpCounter == 0) && (Time.time < lastGroundTime + stats.current.coyoteJumpThreshold);
         
         // 在地面上时 或 能多级跳 或 在土狼时间，那就能跳起来
-        if (isGrounded || canMultiJump || canCoyoteJump)
+        if ((isGrounded || canMultiJump || canCoyoteJump) && !holding) // 改这个判断条件，holding的时候不能跳
         {
             // 还记得我们如何用代码检测InputAction吗
             if (inputs.GetJumpDown())

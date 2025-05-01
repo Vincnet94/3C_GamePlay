@@ -108,6 +108,7 @@ GameObject:
   - component: {fileID: 8544032563917491184}
   - component: {fileID: 5186395461881199277}
   - component: {fileID: 1438256909812558360}
+  - component: {fileID: 4242660612845678296}
   m_Layer: 0
   m_Name: Heavy Stomp Hitbox
   m_TagString: Untagged
@@ -163,6 +164,98 @@ MonoBehaviour:
   pushBack: 0
   pushBackMinMagnitude: 5
   pushBackMaxMagnitude: 10
+--- !u!114 &4242660612845678296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3379570966227880671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29f86bba91524394692cfbf946c3181c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  player: {fileID: 0}
+  events:
+    OnJump:
+      m_PersistentCalls:
+        m_Calls: []
+    OnHurt:
+      m_PersistentCalls:
+        m_Calls: []
+    OnDie:
+      m_PersistentCalls:
+        m_Calls: []
+    OnSpin:
+      m_PersistentCalls:
+        m_Calls: []
+    OnPickUp:
+      m_PersistentCalls:
+        m_Calls: []
+    OnThrow:
+      m_PersistentCalls:
+        m_Calls: []
+    OnStompStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    OnStompFalling:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 5186395461881199277}
+          m_TargetAssemblyTypeName: UnityEngine.Collider, UnityEngine
+          m_MethodName: set_enabled
+          m_Mode: 6
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 1
+          m_CallState: 2
+    OnStompLanding:
+      m_PersistentCalls:
+        m_Calls: []
+    OnStompEnding:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 5186395461881199277}
+          m_TargetAssemblyTypeName: UnityEngine.Collider, UnityEngine
+          m_MethodName: set_enabled
+          m_Mode: 6
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    OnLedgeGrabbed:
+      m_PersistentCalls:
+        m_Calls: []
+    OnLedgeClimbing:
+      m_PersistentCalls:
+        m_Calls: []
+    OnAirDive:
+      m_PersistentCalls:
+        m_Calls: []
+    OnBackflip:
+      m_PersistentCalls:
+        m_Calls: []
+    OnGlidingStart:
+      m_PersistentCalls:
+        m_Calls: []
+    OnGlidingStop:
+      m_PersistentCalls:
+        m_Calls: []
+    OnDashStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    OnDashEnd:
+      m_PersistentCalls:
+        m_Calls: []
 --- !u!1 &3942899332995984539
 GameObject:
   m_ObjectHideFlags: 0
@@ -179,6 +272,7 @@ GameObject:
   - component: {fileID: 7781230112804045975}
   - component: {fileID: 310621667294946571}
   - component: {fileID: 8453759338836393253}
+  - component: {fileID: 1670815822}
   m_Layer: 0
   m_Name: Lily
   m_TagString: Untagged
@@ -325,12 +419,15 @@ MonoBehaviour:
   - BrakePlayerState
   - FallPlayerState
   - HurtPlayerState
+  - HurtPlayerState
+  - HurtPlayerState
+  - HurtPlayerState
+  - HurtPlayerState
+  - HurtPlayerState
+  - HurtPlayerState
+  - SpinPlayerState
+  - SpinPlayerState
   - StompPlayerState
-  - HurtPlayerState
-  - HurtPlayerState
-  - HurtPlayerState
-  - HurtPlayerState
-  - HurtPlayerState
   - SpinPlayerState
 --- !u!114 &3803066702469320775
 MonoBehaviour:
@@ -407,6 +504,24 @@ MonoBehaviour:
   initial: 3
   maxHealth: 3
   coolDown: 1
+--- !u!143 &1670815822
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3942899332995984539}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Height: 2
+  m_Radius: 0.5
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5829739655351100657
 GameObject:
   m_ObjectHideFlags: 0

@@ -4,9 +4,11 @@
 TagManager:
   serializedVersion: 2
   tags:
-  - Ground
   - Panel
   - Hazard
+  - Enemy
+  - Spring
+  - Platform
   - Volume/water
   layers:
   - Default

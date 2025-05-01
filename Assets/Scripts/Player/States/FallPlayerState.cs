@@ -23,7 +23,8 @@ public class FallPlayerState : PlayerState
         entity.Jump();
         entity.Spin();
         entity.StompAttack();
-        entity.PickAndThrow(); 
+        entity.PickAndThrow();
+        entity.StompAttack();
         
         // 如果人物在地面上，那就不需要掉落，让他变成idle
         if (entity.isGrounded)

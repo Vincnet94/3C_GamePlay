@@ -40,7 +40,9 @@ public abstract class Entity : MonoBehaviour
     public bool isGrounded { get; protected set; } = true; // 默认在地面上
     public float lastGroundTime { get; protected set; } // 上一次在地面上是什么时候
     public float originHeight { get; protected set; }    // 实体的原始高度，因为有些时候实体进行一些动作比如蹲下的时候，高度会变化，这里记录它的原始高度
-    
+    public float groundAngle { get; protected set; }
+    public Vector3 groundNormal { get; protected set; }
+    public Vector3 localSlopeDirection { get; protected set; }
     
     public CharacterController controller { get; protected set; }
     public float height => controller.height;   // 相当于只有get属性 角色的controller的高度，默认为2，就是CharacterController创建出来的那个胶囊体的高度。
@@ -62,7 +64,7 @@ public abstract class Entity : MonoBehaviour
     protected readonly float m_groundOffset = 0.1f; // 为了提高地面检测的稳定性和准确性，避免因浮点数误差和复杂地面情况导致的误判。通过增加一定的检测距离，能够确保角色在各种情况下都能正确地检测到地面。
     
     protected Collider[] m_contactBuffer = new Collider[10];    // 缓存区，存储与当前Entity发生接触的碰撞体信息
-    
+    protected CapsuleCollider m_collider;
     
     // 这些是工具函数
     
@@ -212,17 +214,22 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         InitializeStateManager();
         InitializeController();
     }
-    
+
     protected virtual void Update()
     {
         // 当角色控制器启用时才去检测这些东西
-        if (controller.enabled)
+        if (controller.enabled || m_collider != null)
         {
             HandleState();
             HandleController();
             HandleGround();
             HandleContacts();
+            OnUpdate();
         }
+    }
+    
+    protected virtual void OnUpdate()
+    {
     }
     
     protected virtual void HandleState()
@@ -270,12 +277,39 @@ public abstract class Entity<T> : Entity where T : Entity<T>
                     HandleHighLedge(hit);
                 }
             }
+            // 否则，isGrounded = true时，就要检测这个射线检测到的东西，是否在这个台阶偏移量范围内，是的话就要更新地面了
+            else if (IsPointUnderStep(hit.point)) 
+            {
+                UpdateGround(hit);
+
+                if (Vector3.Angle(hit.normal, Vector3.up) >= controller.slopeLimit)
+                {
+                    // HandleSlopeLimit(hit);
+                }
+            }
+            else
+            {
+                HandleHighLedge(hit);
+            }
         }
         else
         {
             // 如果脚下没东西 或者 垂直速度大于0，执行离开地面的函数
             // 如：人物在跳跃 or 被吹上升
             ExitGround();
+        }
+    }
+    
+    protected virtual void UpdateGround(RaycastHit hit)
+    {
+        // 更新地面，设定实体的父节点为Platform类型的东西。
+        if (isGrounded)
+        {
+            groundHit = hit;
+            groundNormal = groundHit.normal;
+            groundAngle = Vector3.Angle(Vector3.up, groundHit.normal);
+            localSlopeDirection = new Vector3(groundNormal.x, 0, groundNormal.z).normalized;
+            transform.parent = hit.collider.CompareTag(GameTags.Platform) ? hit.transform : null;
         }
     }
     
@@ -422,5 +456,11 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         }
     }
 
-   
+    public virtual void Gravity(float gravity)
+    {
+        if (!isGrounded)
+        {
+            verticalVelocity += Vector3.down * gravity * gravityMultiplier * Time.deltaTime;
+        }
+    }
 }
