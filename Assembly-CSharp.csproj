@@ -149,6 +149,8 @@
     <Compile Include="Assets\Scripts\Enemy\States\IdleEnemyState.cs" />
     <Compile Include="Assets\Scripts\Enemy\States\FollowEnemyState.cs" />
     <Compile Include="Assets\Scripts\Enemy\States\WaypointEnemyState.cs" />
+    <Compile Include="Assets\Scripts\Player\PlayerParticles.cs" />
+    <Compile Include="Assets\Scripts\Player\PlayerSpinTrail.cs" />
     <None Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\FadeOutNearbyObjects\FadeOut.shader" />
     <None Include="Assets\PLAYER TWO\Platformer Project\Examples\Shaders\ProjectorMultiply.shader" />
     <None Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\Anywhere Door\ScreenCutoutShader.shader" />

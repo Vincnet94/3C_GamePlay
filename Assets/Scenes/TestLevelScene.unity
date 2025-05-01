@@ -1762,6 +1762,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Lily
       objectReference: {fileID: 0}
+    - target: {fileID: 5345410071472616197, guid: 17c2824cac851f744b24235c151ab9db, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8371731690180472276, guid: 17c2824cac851f744b24235c151ab9db, type: 3}
       propertyPath: m_RootOrder
       value: 7
