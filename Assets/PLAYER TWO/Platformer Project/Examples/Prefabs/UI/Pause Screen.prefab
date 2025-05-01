@@ -121,7 +121,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 3358198971381157802}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 2878536594203921460}
+        m_TargetAssemblyTypeName: LevelController, Assembly-CSharp
+        m_MethodName: Exit
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &566583437881591947
 GameObject:
   m_ObjectHideFlags: 0
@@ -484,8 +496,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: PLAYERTWO.PlatformerProject.LevelController, Assembly-CSharp
+      - m_Target: {fileID: 2878536594203921460}
+        m_TargetAssemblyTypeName: LevelController, Assembly-CSharp
         m_MethodName: Restart
         m_Mode: 1
         m_Arguments:
@@ -507,6 +519,7 @@ GameObject:
   - component: {fileID: 6718375535955045215}
   - component: {fileID: 3980718988393401122}
   - component: {fileID: 6213710355086622544}
+  - component: {fileID: 2878536594203921460}
   m_Layer: 0
   m_Name: Pause Menu
   m_TagString: Untagged
@@ -578,6 +591,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_HorizontalFit: 1
   m_VerticalFit: 1
+--- !u!114 &2878536594203921460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2865059421169402277}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed6ddcea228b22b4fbc818e9c9ddee4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &3161826684857652921
 GameObject:
   m_ObjectHideFlags: 0
@@ -670,7 +695,6 @@ GameObject:
   - component: {fileID: 6662746872844978699}
   - component: {fileID: 6222158302013827054}
   - component: {fileID: 3502398703300269315}
-  - component: {fileID: 5119282424137753346}
   m_Layer: 0
   m_Name: Pause Screen
   m_TagString: Untagged
@@ -791,18 +815,6 @@ MonoBehaviour:
   hiddenOnAwake: 1
   hideTrigger: Hide
   showTrigger: Show
---- !u!114 &5119282424137753346
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3502398703300269314}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ed6ddcea228b22b4fbc818e9c9ddee4b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &5370109466759899712
 GameObject:
   m_ObjectHideFlags: 0
@@ -925,8 +937,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: PLAYERTWO.PlatformerProject.LevelController, Assembly-CSharp
+      - m_Target: {fileID: 2878536594203921460}
+        m_TargetAssemblyTypeName: LevelController, Assembly-CSharp
         m_MethodName: Respawn
         m_Mode: 6
         m_Arguments:
@@ -1139,7 +1151,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 5119282424137753346}
+      - m_Target: {fileID: 2878536594203921460}
         m_TargetAssemblyTypeName: LevelController, Assembly-CSharp
         m_MethodName: Pause
         m_Mode: 6

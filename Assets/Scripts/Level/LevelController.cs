@@ -4,24 +4,15 @@ using UnityEngine;
 
 public class LevelController : MonoBehaviour
 {
-    // 金币数量当然要存储在计分器里面
     protected LevelScore m_score => LevelScore.instance;
-    
-    // 在Controller里面提供入口，具体的实现单独分开
+    protected LevelPauser m_pauser => LevelPauser.instance;
     protected LevelFinisher m_finisher => LevelFinisher.instance;
+    protected LevelRespawner m_respawner => LevelRespawner.instance;
     
-    public virtual void AddCoins(int amount)
-    {
-        m_score.coins += amount;
-    }
-
-    public virtual void Exit()
-    {
-        m_finisher.Exit();
-    }
-    
-    public virtual void Finish()
-    {
-        m_finisher.Finish();
-    }
+    public virtual void AddCoins(int amount) => m_score.coins += amount;
+    public virtual void Exit() => m_finisher.Exit();
+    public virtual void Finish() => m_finisher.Finish();
+    public virtual void Respawn(bool consumeRetries) => m_respawner.Respawn(consumeRetries);
+    public virtual void Restart() => m_respawner.Restart();
+    public virtual void Pause(bool value) => m_pauser.Pause(value);
 }

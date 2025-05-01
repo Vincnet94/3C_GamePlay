@@ -98,6 +98,22 @@ public class LevelRespawner : Singleton<LevelRespawner>
         StartCoroutine(Routine(consumeRetries));
     }
     
+    protected virtual IEnumerator RestartRoutine()
+    {
+        m_pauser.Pause(false);
+        m_pauser.canPause = false;
+        m_level.player.inputs.enabled = false;
+        yield return new WaitForSeconds(restartFadeOutDelay);
+        GameLoader.instance.Reload();
+    }
+    
+    public virtual void Restart()
+    {
+        StopAllCoroutines();
+        StartCoroutine(RestartRoutine());
+    }
+
+    
     // 开始时，我们获取到所有的PlayerCamera
     protected void Start()
     {

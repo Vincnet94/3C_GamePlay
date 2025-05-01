@@ -276,6 +276,12 @@ public class Player : Entity<Player>
         states.Change<IdlePlayerState>();
     }
     
+    public virtual void SetRespawn(Vector3 position, Quaternion rotation)
+    {
+        m_respawnPosition = position;
+        m_respawnRotation = rotation;
+    }
+    
     public virtual void StompAttack()
     {
         // 如果 不在地面 且 没有抓在墙上 且 能重击 且 检测到重击输入
