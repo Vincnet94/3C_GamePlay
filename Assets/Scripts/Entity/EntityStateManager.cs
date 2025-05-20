@@ -130,4 +130,7 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
 
         return current.GetType() == type;
     }
+    
+    // 检查状态中有没有扒在边缘的状态用到的
+    public virtual bool ContainsStateOfType(Type type) => m_states.ContainsKey(type);
 }

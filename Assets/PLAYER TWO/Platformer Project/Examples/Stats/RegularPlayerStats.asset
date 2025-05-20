@@ -12,7 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a6d526024e9a3548b421420c70f30df, type: 3}
   m_Name: RegularPlayerStats
   m_EditorClassIdentifier: 
+  pushForce: 4
+  rotationSpeed: 970
+  gravity: 49
+  gravityTopSpeed: 50
+  fallGravity: 65
+  snapForce: 15
   brakeThreshold: -0.8
+  deceleration: 28
+  friction: 16
   turningDrag: 28
   acceleration: 13
   topSpeed: 7.5
@@ -20,3 +28,40 @@ MonoBehaviour:
   runningAcceleration: 16
   runningTopSpeed: 9
   runningTurnnignDrag: 14
+  multiJumps: 1
+  coyoteJumpThreshold: 0.15
+  maxJumpHeight: 17
+  minJumpHeight: 10
+  canStompAttack: 1
+  stompAirTime: 0.8
+  stompDownwardForce: 20
+  stompGroundTime: 0.5
+  stompGroundLeapHeight: 10
+  hurtBackwardsForce: 5
+  hurtUpwardsForce: 10
+  canSpin: 1
+  canAirSpin: 1
+  allowedAirSpinCount: 1
+  airSpinUpwardForce: 10
+  spinDuration: 0.5
+  canPickUp: 1
+  throwVelocityMultiplier: 1.5
+  pickDistance: 0.5
+  canPickUpAir: 0
+  canLedgeHang: 1
+  ledgeHangingLayer:
+    serializedVersion: 2
+    m_Bits: 769
+  ledgeHangingSkinOffset: {x: 0, y: 0, z: 0}
+  ledgeMaxForwardDistance: 0.25
+  ledgeMaxDownwardDistance: 0.25
+  ledgeSideMaxDistance: 0.5
+  ledgeSideHeightOffset: 0.15
+  ledgeSideCollisionRadius: 0.25
+  ledgeMovementSpeed: 1.5
+  canClimbLedge: 1
+  ledgeClimbingLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  ledgeClimbingSkinOffset: {x: 0, y: 0, z: 0}
+  ledgeClimbingDuration: 1

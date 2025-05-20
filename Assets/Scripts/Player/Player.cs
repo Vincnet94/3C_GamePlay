@@ -5,6 +5,8 @@ using UnityEngine;
 public class Player : Entity<Player>
 {
     public PlayerEvents playerEvents;
+    public Transform pickSlot;  // 捡起箱子的父节点
+    public Transform skin;   // 这就是角色的模型，在攀爬的时候要控制它的偏移
     
     public PlayerInputManager inputs { get; protected set; }
     public PlayerStatsManager stats { get; protected set; }
@@ -16,7 +18,6 @@ public class Player : Entity<Player>
     public bool onWater { get; protected set; }
     public int airSpinCounter { get; protected set; }    // 在空中时攻击的次数
     
-    public Transform pickSlot;  // 捡起箱子的父节点
     
     protected Vector3 m_respawnPosition;
     protected Quaternion m_respawnRotation;
@@ -343,4 +344,69 @@ public class Player : Entity<Player>
         }
     }
 
+    
+    // 边缘检测，两个参数是最大向前检测距离和最大向下检测距离，不在这个范围内说明不能成功扒在物体边缘
+    protected virtual bool DetectingLedge(float forwardDistance, float downwardDistance, out RaycastHit ledgeHit)
+    {
+        // 接触偏移量 是 默认接触偏移量 + 每帧位置移动量
+        var contactOffset = Physics.defaultContactOffset + positionDelta;
+        // 边缘最大距离 是 角色胶囊体半径 + 传入的向前检测最大距离
+        var ledgeMaxDistance = radius + forwardDistance;
+        // 边缘高度偏移 是 身高的一半 + 接触偏移量
+        var ledgeHeightOffset = height * 0.5f + contactOffset;
+        // 向上偏移 是 方向向上，长度为边缘高度偏移的向量
+        var upwardOffset = transform.up * ledgeHeightOffset;
+        // 向前偏移 是 方向向前，长度为边缘最大距离的向量
+        var forwardOffset = transform.forward * ledgeMaxDistance;
+        
+        // 如果 从头顶向前方发射的射线检测到物体了（说明头顶还没高过物体边缘）
+        if (Physics.Raycast(position + upwardOffset, transform.forward, ledgeMaxDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+        // 或者 从 面前向上发射的射线检测到物体了（说明头顶上有东西挡住了）
+        || Physics.Raycast(position + forwardOffset * 0.01f, transform.up, ledgeHeightOffset, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            // 那就不能悬挂
+            ledgeHit = new RaycastHit();
+            return false;
+        }
+        
+        // 否则 从 头顶前方 向下发射一条射线，检测物体的上面，能碰到就说明可以挂，碰不到就挂不了
+        var origin = position + upwardOffset + forwardOffset;
+        var distance = downwardDistance + contactOffset;
+
+        return Physics.Raycast(origin, Vector3.down, out ledgeHit, distance, stats.current.ledgeHangingLayer, QueryTriggerInteraction.Ignore);
+    }
+    // 边缘悬挂的检测
+    public virtual void LedgeGrab()
+    {
+        // 当 角色可以挂在边缘时 且 角色已经在向下掉落了 且 手里没拿东西
+        if (stats.current.canLedgeHang && velocity.y < 0 && !holding
+        // 且 状态机里面包含悬挂状态
+        && states.ContainsStateOfType(typeof(LedgeHangingPlayerState)) 
+        // 且 边缘检测成功
+        && DetectingLedge(stats.current.ledgeMaxForwardDistance, stats.current.ledgeMaxDownwardDistance, out var hit))
+        {
+            // 如果 边缘检测返回的物体是胶囊形 或 球形 的碰撞体，那就不能抓在上面，要滑下去
+            if (!(hit.collider is CapsuleCollider) && !(hit.collider is SphereCollider))
+            {
+                // 否则就是能挂了
+                // 边缘的最大距离 是 角色胶囊体半径 + 最大向前距离
+                var ledgeDistance = radius + stats.current.ledgeMaxForwardDistance;
+                // 侧向偏移 是 角色面朝向方向，长度为ledgeDistance的向量
+                var lateralOffset = transform.forward * ledgeDistance;
+                // 纵向偏移 是 向下的方向，长度为身高的一半
+                var verticalOffset = Vector3.down * height * 0.5f - center;
+                // 速率归零
+                velocity = Vector3.zero;
+                // 父节点设置为要挂上去的物体，如果这个物体不是Platform，那就不设置父对象
+                transform.parent = hit.collider.CompareTag(GameTags.Platform) ? hit.transform : null;
+                // 角色位置 移动到 射线监测点 减去 侧向偏移 加上 纵向偏移的位置
+                // 这是将角色先挪到一个合适的位置，进入悬挂状态后要进行射线判断
+                transform.position = hit.point - lateralOffset + verticalOffset;
+                states.Change<LedgeHangingPlayerState>();
+                playerEvents.OnLedgeGrabbed?.Invoke();
+            }
+        }
+    }
+
+    public virtual void ResetJumps() => jumpCounter = 0;
 }

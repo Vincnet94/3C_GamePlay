@@ -5,6 +5,13 @@ public abstract class Entity : MonoBehaviour
 {
     public EntityEvents entityEvents;
     
+    protected Collider[] m_contactBuffer = new Collider[10];    // 缓存区，存储与当前Entity发生接触的碰撞体信息
+    protected CapsuleCollider m_collider;
+    
+    protected readonly float m_groundOffset = 0.1f; // 为了提高地面检测的稳定性和准确性，避免因浮点数误差和复杂地面情况导致的误判。通过增加一定的检测距离，能够确保角色在各种情况下都能正确地检测到地面。
+    
+    public CharacterController controller { get; protected set; }
+    
     // 用Vector3表示速度便于精确描述物体在三维空间中各个方向的速度分量，如：
     // x 轴分量可表示物体在左右方向上的速度。
     // y 轴分量可表示物体在上下方向上的速度，像物体的跳跃、下落等运动就依靠这个分量来模拟。
@@ -44,7 +51,7 @@ public abstract class Entity : MonoBehaviour
     public Vector3 groundNormal { get; protected set; }
     public Vector3 localSlopeDirection { get; protected set; }
     
-    public CharacterController controller { get; protected set; }
+  
     public float height => controller.height;   // 相当于只有get属性 角色的controller的高度，默认为2，就是CharacterController创建出来的那个胶囊体的高度。
     public float radius => controller.radius;   // 胶囊体两端半球的半径
     public Vector3 center => controller.center; // 胶囊体的中心点坐标，注意这里是相对坐标，一般情况下是(0,0,0)
@@ -61,10 +68,10 @@ public abstract class Entity : MonoBehaviour
     // 如：初始position（0，1，0）、hight = 2，蹲下后position（0,0.5,0）、hight = 1
     public Vector3 unsizedPosition => position - transform.up * height * 0.5f + transform.up * originHeight * 0.5f; 
     
-    protected readonly float m_groundOffset = 0.1f; // 为了提高地面检测的稳定性和准确性，避免因浮点数误差和复杂地面情况导致的误判。通过增加一定的检测距离，能够确保角色在各种情况下都能正确地检测到地面。
     
-    protected Collider[] m_contactBuffer = new Collider[10];    // 缓存区，存储与当前Entity发生接触的碰撞体信息
-    protected CapsuleCollider m_collider;
+    public float positionDelta { get; protected set; }  // 位置的移动量
+    public Vector3 lastPosition { get; set; }   // 上一帧的位置
+    
     
     // 这些是工具函数
     
@@ -83,62 +90,11 @@ public abstract class Entity : MonoBehaviour
         // 到此我们就得到了脚下有没有东西的结果了。
     }
     
-    // 检测是否落地
-    protected virtual bool EvaluateLanding(RaycastHit hit)
-    {
-        // hit.point 是 世界空间中射线命中碰撞体的撞击点。
-        // 工具函数，
-        // 判断： 射线碰撞点是否在台阶偏移点下方 && 射线碰撞点的法线向量 与 y轴正方向的夹角是否小于角色控制器的坡度限制
-        // 应用： 判断能否跨越台阶 && 判断角色着陆时所在地面的坡度是否在可接受范围内
-        return IsPointUnderStep(hit.point) && Vector3.Angle(hit.normal, Vector3.up) < controller.slopeLimit;
-    }
-    
     // 看函数名就知道了，我们有时候发射的射线碰到的坐标有可能在台阶下面，但是人物实际上在台阶上面
     public virtual bool IsPointUnderStep(Vector3 point)
     {
         // 返回值：台阶偏移点如果在射线碰撞坐标的上方，就是true，（我们希望是true，这样角色能正常落地）
         return stepPosition.y > point.y;
-    }
-
-    protected virtual void EnterGround(RaycastHit hit)
-    {
-        // 不在地面上才能落地
-        if (!isGrounded)
-        {
-            // 记录碰撞到的东西，在上面声明
-            groundHit = hit;
-            // 更改落地状态
-            isGrounded = true;
-            
-            // 发送落地事件
-            entityEvents.OnGroundEnter?.Invoke();
-        }
-    }
-
-    protected virtual void ExitGround()
-    {
-        // 如果在地面上，我们要让它离开地面
-        if (isGrounded)
-        {
-            // 所以设成false
-            isGrounded = false;
-            // 角色飞到了空中，那它肯定不会有父对象，直接设置为空
-            transform.parent = null;
-            // 记录一下上次在地面上的时间是什么时候
-            lastGroundTime = Time.time;
-            // 垂直速度应该大于0，小于0就取0
-            // 这里又是为啥呢？因为你要离开地面了，垂直速度还是向下的，你怎么离开，只能向上或者为0时才有可能离开地面，即使是从悬崖掉下去，垂直速度一开始还是为0
-            verticalVelocity = Vector3.Max(verticalVelocity, Vector3.zero);
-            
-            // 调用实体事件，实体离开地面的时候发送事件，这里我们没有定义，请看下个代码块。
-            entityEvents.OnGroundExit?.Invoke();
-        }
-    }
-    
-    // 处理实体碰到高边缘时的情况，如 高于角色步高的台阶、坡度太陡的地面
-    protected virtual void HandleHighLedge(RaycastHit hit)
-    {
-        // 空着先不写，让子类实现
     }
     
     // 这个函数目的是为了获取到与角色的胶囊体 碰撞到 的所有collider
@@ -179,6 +135,23 @@ public abstract class Entity : MonoBehaviour
         
         // 由 top 向 bottom 及 radius 确定了一个胶囊体A，向direction方向发射 distance + radius的距离，检测在这个距离内与这个胶囊体A碰撞的所有物体
         return Physics.CapsuleCast(top, bottom, radius, direction, out hit, distance + radius, layer, queryTriggerInteraction);
+    }
+    
+     
+    // 看看点是否合适
+    public virtual bool FitsInPosition(Vector3 position)
+    {
+        // 半径是 角色控制器半径 - 角色控制器的碰撞皮肤宽度
+        var radius = controller.radius - controller.skinWidth;
+        // 偏移量 是 身高的一半 - 半径 （即胶囊体圆柱部分高度的一半）
+        var offset = height * 0.5f - radius;
+        // 检测胶囊体的圆柱上部中心点 是 当前角色位置加上向上偏移量
+        var top = position + Vector3.up * offset;
+        // 检测胶囊体的圆柱下部中心点 是 当前角色位置加上向下偏移量
+        var bottom = position - Vector3.up * offset;
+        
+        // 检查有没有物体和这个设定的胶囊体重合，没有重合的时候才能爬上去，不然你爬上去就被挡住了
+        return !Physics.CheckCapsule(top, bottom, radius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
     }
 }
 
@@ -225,6 +198,14 @@ public abstract class Entity<T> : Entity where T : Entity<T>
             HandleGround();
             HandleContacts();
             OnUpdate();
+        }
+    }
+
+    protected virtual void LateUpdate()
+    {
+        if (controller.enabled)
+        {
+            HandlePosition();
         }
     }
     
@@ -300,19 +281,6 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         }
     }
     
-    protected virtual void UpdateGround(RaycastHit hit)
-    {
-        // 更新地面，设定实体的父节点为Platform类型的东西。
-        if (isGrounded)
-        {
-            groundHit = hit;
-            groundNormal = groundHit.normal;
-            groundAngle = Vector3.Angle(Vector3.up, groundHit.normal);
-            localSlopeDirection = new Vector3(groundNormal.x, 0, groundNormal.z).normalized;
-            transform.parent = hit.collider.CompareTag(GameTags.Platform) ? hit.transform : null;
-        }
-    }
-    
     // 接触了要做什么
     protected virtual void HandleContacts()
     {
@@ -347,6 +315,81 @@ public abstract class Entity<T> : Entity where T : Entity<T>
             }
         }
     }
+    
+    // 检测每帧的移动量
+    protected virtual void HandlePosition()
+    {
+        positionDelta = (position - lastPosition).magnitude;
+        lastPosition = position;
+
+    }
+   
+    
+    protected virtual void EnterGround(RaycastHit hit)
+    {
+        // 不在地面上才能落地
+        if (!isGrounded)
+        {
+            // 记录碰撞到的东西，在上面声明
+            groundHit = hit;
+            // 更改落地状态
+            isGrounded = true;
+            
+            // 发送落地事件
+            entityEvents.OnGroundEnter?.Invoke();
+        }
+    }
+
+    protected virtual void ExitGround()
+    {
+        // 如果在地面上，我们要让它离开地面
+        if (isGrounded)
+        {
+            // 所以设成false
+            isGrounded = false;
+            // 角色飞到了空中，那它肯定不会有父对象，直接设置为空
+            transform.parent = null;
+            // 记录一下上次在地面上的时间是什么时候
+            lastGroundTime = Time.time;
+            // 垂直速度应该大于0，小于0就取0
+            // 这里又是为啥呢？因为你要离开地面了，垂直速度还是向下的，你怎么离开，只能向上或者为0时才有可能离开地面，即使是从悬崖掉下去，垂直速度一开始还是为0
+            verticalVelocity = Vector3.Max(verticalVelocity, Vector3.zero);
+            
+            // 调用实体事件，实体离开地面的时候发送事件，这里我们没有定义，请看下个代码块。
+            entityEvents.OnGroundExit?.Invoke();
+        }
+    }
+
+    
+    // 检测是否落地
+    protected virtual bool EvaluateLanding(RaycastHit hit)
+    {
+        // hit.point 是 世界空间中射线命中碰撞体的撞击点。
+        // 工具函数，
+        // 判断： 射线碰撞点是否在台阶偏移点下方 && 射线碰撞点的法线向量 与 y轴正方向的夹角是否小于角色控制器的坡度限制
+        // 应用： 判断能否跨越台阶 && 判断角色着陆时所在地面的坡度是否在可接受范围内
+        return IsPointUnderStep(hit.point) && Vector3.Angle(hit.normal, Vector3.up) < controller.slopeLimit;
+    }
+    
+    // 处理实体碰到高边缘时的情况，如 高于角色步高的台阶、坡度太陡的地面
+    protected virtual void HandleHighLedge(RaycastHit hit)
+    {
+        // 空着先不写，让子类实现
+    }
+    
+    protected virtual void UpdateGround(RaycastHit hit)
+    {
+        // 更新地面，设定实体的父节点为Platform类型的东西。
+        if (isGrounded)
+        {
+            groundHit = hit;
+            groundNormal = groundHit.normal;
+            groundAngle = Vector3.Angle(Vector3.up, groundHit.normal);
+            localSlopeDirection = new Vector3(groundNormal.x, 0, groundNormal.z).normalized;
+            transform.parent = hit.collider.CompareTag(GameTags.Platform) ? hit.transform : null;
+        }
+    }
+    
     protected virtual void OnContact(Collider other)
     {
         if (other)
@@ -355,7 +398,6 @@ public abstract class Entity<T> : Entity where T : Entity<T>
             states.Contact(other);
         }
     }
-    
     
     
     public virtual void Accelerate(Vector3 direction, float turningDrag, float acceleration, float topSpeed)

@@ -59,4 +59,22 @@ public class PlayerStats : EntityStats<PlayerStats>
     public float throwVelocityMultiplier = 1.5f;
     public float pickDistance = 0.5f;
     public bool canPickUpAir = false;
+    
+    [Header("Ledge Hanging Stats")] 
+    public bool canLedgeHang = true;
+    public LayerMask ledgeHangingLayer;
+    public Vector3 ledgeHangingSkinOffset;
+    public float ledgeMaxForwardDistance = 0.25f;
+    public float ledgeMaxDownwardDistance = 0.25f;
+    public float ledgeSideMaxDistance = 0.5f;
+    public float ledgeSideHeightOffset = 0.15f;
+    public float ledgeSideCollisionRadius = 0.25f;
+    public float ledgeMovementSpeed = 1.5f;
+
+    [Header("Ledge Climbing Stats")] 
+    public bool canClimbLedge = true;
+    public LayerMask ledgeClimbingLayer;
+    public Vector3 ledgeClimbingSkinOffset;
+    public float ledgeClimbingDuration = 1f;
+    
 }
