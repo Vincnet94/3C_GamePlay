@@ -62,6 +62,6 @@ MonoBehaviour:
   canClimbLedge: 1
   ledgeClimbingLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 769
   ledgeClimbingSkinOffset: {x: 0, y: 0, z: 0}
   ledgeClimbingDuration: 1

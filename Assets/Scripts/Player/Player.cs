@@ -8,6 +8,13 @@ public class Player : Entity<Player>
     public Transform pickSlot;  // 捡起箱子的父节点
     public Transform skin;   // 这就是角色的模型，在攀爬的时候要控制它的偏移
     
+    protected Vector3 m_respawnPosition;
+    protected Quaternion m_respawnRotation;
+    
+    // 在Player中，可以记录一下skin的原始位置，但不记录也是无妨的，因为我们设置的都是初始值
+    protected Vector3 m_skinInitPosition;
+    protected Quaternion m_skinInitRotation;
+    
     public PlayerInputManager inputs { get; protected set; }
     public PlayerStatsManager stats { get; protected set; }
     public Health health { get; protected set; }
@@ -19,19 +26,20 @@ public class Player : Entity<Player>
     public int airSpinCounter { get; protected set; }    // 在空中时攻击的次数
     
     
-    protected Vector3 m_respawnPosition;
-    protected Quaternion m_respawnRotation;
-    
     protected virtual void InitializedInputs() => inputs = GetComponent<PlayerInputManager>();
     protected virtual void InitializedStats() => stats = GetComponent<PlayerStatsManager>();
     protected virtual void InitializeTag() => tag = GameTags.Player;
     protected virtual void InitializeHealth() => health = GetComponent<Health>();
-    
     protected virtual void InitializeRespawn()
     {
         // 记录角色的重生位置
         m_respawnPosition = transform.position;
         m_respawnRotation = transform.rotation;
+    }
+    public virtual void InitializeSkinTransform()
+    {
+        m_skinInitPosition = skin.localPosition;
+        m_skinInitRotation = skin.localRotation;
     }
 
     protected override void Awake()
@@ -409,4 +417,22 @@ public class Player : Entity<Player>
     }
 
     public virtual void ResetJumps() => jumpCounter = 0;
+    
+    public virtual void SetSkinParent(Transform parent)
+    {
+        if (skin)
+        {
+            skin.parent = parent;
+        }
+    }
+    
+    public virtual void ResetSkinParent()
+    {
+        if (skin)
+        {
+            skin.parent = transform;
+            skin.localPosition = m_skinInitPosition;
+            skin.localRotation = m_skinInitRotation;
+        }
+    }
 }
