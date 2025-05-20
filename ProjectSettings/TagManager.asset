@@ -9,7 +9,7 @@ TagManager:
   - Enemy
   - Spring
   - Platform
-  - Volume/water
+  - Volume/Water
   layers:
   - Default
   - TransparentFX
