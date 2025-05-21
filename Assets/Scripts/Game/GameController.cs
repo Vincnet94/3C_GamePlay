@@ -14,4 +14,6 @@ public class GameController : MonoBehaviour
     {
         m_loader.Load(scene);
     }
+    
+    public virtual void AddRetries(int amount) => m_game.retries += amount;
 }

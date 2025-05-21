@@ -47,7 +47,12 @@ public class Health : MonoBehaviour
         }
     }
     
-   
+    public virtual void Increase(int amount)
+    {
+        current += amount;
+    }
+
+
     public virtual void Reset()
     {
         // 重置血量
