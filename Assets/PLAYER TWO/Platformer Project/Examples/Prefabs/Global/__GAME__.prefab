@@ -448,6 +448,7 @@ GameObject:
   - component: {fileID: 4350011866519659445}
   - component: {fileID: 6583877540219124677}
   - component: {fileID: 2885941497269497947}
+  - component: {fileID: 3739276296128211524}
   m_Layer: 5
   m_Name: Flash
   m_TagString: Untagged
@@ -513,6 +514,20 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &3739276296128211524
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5689120863734331855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d352997453658bd4db204a0381373f9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  duration: 0.1
+  fadeDuration: 0.5
 --- !u!1 &8222476428258452565
 GameObject:
   m_ObjectHideFlags: 0

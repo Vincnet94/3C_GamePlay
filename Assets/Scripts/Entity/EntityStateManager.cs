@@ -71,6 +71,14 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
         }
     }
     
+    public virtual void Change(int to)
+    {
+        if (to >= 0 && to < m_list.Count)
+        {
+            Change(m_list[to]);
+        }
+    }
+    
      // 我们要切换到什么状态，就用这个泛型函数去切换，在它里面加一层保护，避免传null进去报错
     public virtual void Change<TState>() where TState : EntityState<T>
     {
