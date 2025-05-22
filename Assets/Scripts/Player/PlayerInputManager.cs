@@ -149,6 +149,7 @@ public class PlayerInputManager : MonoBehaviour
     
     
     public virtual bool GetRun() => m_run.IsPressed();
+    public virtual bool GetRunUp() => m_run.WasReleasedThisFrame();
     public virtual bool GetJumpUp() => m_jump.WasReleasedThisFrame();      // 检测这一帧跳跃键是否松开
     public virtual bool GetPauseDown() => m_pause.WasPressedThisFrame();      // 返回是否按下
     public virtual bool GetSpinDown() => m_spin.WasPressedThisFrame();

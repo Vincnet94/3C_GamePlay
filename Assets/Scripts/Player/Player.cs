@@ -84,6 +84,11 @@ public class Player : Entity<Player>
         
         // 我们只算出来这些数据是不够的，那既然要模拟这个由慢到快的过程，就需要更详细的去写，所以再来一个函数。
         Accelerate(direction, turningDrag, finalAcceleration, topSpeed);
+        
+        if (inputs.GetRunUp())
+        {
+            lateralVelocity = Vector3.ClampMagnitude(lateralVelocity, topSpeed);
+        }
     }
     
     public virtual void FaceDirectionSmooth(Vector3 direction)
