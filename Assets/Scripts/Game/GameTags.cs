@@ -11,4 +11,5 @@ public class GameTags
     public static string Enemy = "Enemy";
     public static string Platform = "Platform";
     public static string Spring = "Spring";
+    public static string InteractiveRail = "Interactive/Rail";
 }

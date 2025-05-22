@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Splines;
 
 // 这是实体类，玩家也是实体，怪物也是实体，箱子也是实体，所以要抽象
 public abstract class Entity : MonoBehaviour
@@ -7,6 +8,7 @@ public abstract class Entity : MonoBehaviour
     
     protected Collider[] m_contactBuffer = new Collider[10];    // 缓存区，存储与当前Entity发生接触的碰撞体信息
     protected CapsuleCollider m_collider;
+    protected Rigidbody m_rigidbody;    // 刚体，这是为了在导轨上使用自定义碰撞保留的
     
     protected readonly float m_groundOffset = 0.1f; // 为了提高地面检测的稳定性和准确性，避免因浮点数误差和复杂地面情况导致的误判。通过增加一定的检测距离，能够确保角色在各种情况下都能正确地检测到地面。
     
@@ -72,6 +74,9 @@ public abstract class Entity : MonoBehaviour
     public float positionDelta { get; protected set; }  // 位置的移动量
     public Vector3 lastPosition { get; set; }   // 上一帧的位置
     
+    
+    public SplineContainer rails { get; protected set; }    // 在哪条导轨上
+    public bool onRails { get; set; }    // 是否在导轨上
     
     // 这些是工具函数
     
@@ -160,7 +165,7 @@ public abstract class Entity : MonoBehaviour
 public abstract class Entity<T> : Entity where T : Entity<T>
 {
     public EntityStateManager<T> states { get; protected set; } // 我们需要当前的状态，才能执行它，所以在物体中要保存它都有什么状态。
-
+    
     
     protected virtual void InitializeStateManager()
     {
@@ -182,6 +187,7 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         originHeight = controller.height;
     }
     
+    
     protected virtual void Awake()
     {
         InitializeStateManager();
@@ -195,6 +201,7 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         {
             HandleState();
             HandleController();
+            HandleSpline();
             HandleGround();
             HandleContacts();
             OnUpdate();
@@ -229,6 +236,26 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         }
         // 没有角色控制器的时候我们还是要用这个
         transform.position += velocity * Time.deltaTime;
+    }
+    
+    protected virtual void HandleSpline()
+    {
+        // 这个是因为 不是所有的实体都是上半身和下半身一样高的
+        var distance = (height * 0.5f) + height * 0.5f;
+        // 检测一下，向下的distance距离里面有没有导轨
+        if (SphereCast(-transform.up, distance, out var hit) && hit.collider.CompareTag(GameTags.InteractiveRail))
+        {
+            // 如果没在导轨上且在下落
+            if (!onRails && verticalVelocity.y <= 0)
+            {
+                // 进入导轨
+                EnterRail(hit.collider.GetComponent<SplineContainer>());
+            }
+        }
+        else // 否则退出导轨
+        {
+            ExitRail();
+        }
     }
     
     // 检测是否在地面上
@@ -323,7 +350,28 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         lastPosition = position;
 
     }
-   
+
+    protected virtual void EnterRail(SplineContainer rails)
+    {
+        // 进入轨道时要求不在轨道上
+        if (!onRails)
+        {
+            onRails = true;
+            // 获取到轨道
+            this.rails = rails;
+            entityEvents.OnRailEnter?.Invoke();
+        }
+    }
+
+    public virtual void ExitRail()
+    {
+        if (onRails)
+        {
+            onRails = false;
+            entityEvents.OnRailExit?.Invoke();
+        }
+    }
+    
     
     protected virtual void EnterGround(RaycastHit hit)
     {
@@ -399,6 +447,40 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         }
     }
     
+    protected virtual void InitializeCollider()
+    {
+        m_collider = gameObject.AddComponent<CapsuleCollider>();
+        m_collider.height = controller.height;
+        m_collider.radius = controller.radius;
+        m_collider.center = controller.center;
+        m_collider.isTrigger = true;
+        m_collider.enabled = false;
+    }
+    
+    protected virtual void InitializeRigidbody()
+    {
+        // 初始化刚体，当在导轨上时，要加上这个
+        m_rigidbody = gameObject.AddComponent<Rigidbody>();
+        m_rigidbody.isKinematic = true;
+    }
+    
+    public virtual void UseCustomCollision(bool value)
+    {
+        // 首先停掉角色控制器，这里面的碰撞我们就不用了，相反关闭自定义碰撞的时候要开启
+        controller.enabled = !value;
+
+        if (value)
+        {
+            // 重新初始化碰撞体和刚体
+            InitializeCollider();
+            InitializeRigidbody();
+        }
+        else // 否则就是销毁掉自定义的碰撞体和刚体
+        {
+            Destroy(m_collider);
+            Destroy(m_rigidbody);
+        }
+    }
     
     public virtual void Accelerate(Vector3 direction, float turningDrag, float acceleration, float topSpeed)
     {

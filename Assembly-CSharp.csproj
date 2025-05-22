@@ -158,6 +158,9 @@
     <Compile Include="Assets\Scripts\Misc\Floater.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerController.cs" />
     <Compile Include="Assets\Scripts\Misc\GridPlatform.cs" />
+    <Compile Include="Assets\Scripts\Player\States\RailGrindPlayerState.cs" />
+    <None Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\UXML\PaintUI.uxml" />
+    <None Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Shader\InterpolateSpline.compute" />
     <None Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\FadeOutNearbyObjects\FadeOut.shader" />
     <None Include="Assets\PLAYER TWO\Platformer Project\Examples\Shaders\ProjectorMultiply.shader" />
     <None Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\Anywhere Door\ScreenCutoutShader.shader" />
@@ -842,11 +845,27 @@
     <Reference Include="Unity.EditorCoroutines.Editor">
       <HintPath>D:\Study\UnityProject\_MyProject\3C_GamePlay\Library\ScriptAssemblies\Unity.EditorCoroutines.Editor.dll</HintPath>
     </Reference>
+    <Reference Include="Unity.Splines">
+      <HintPath>D:\Study\UnityProject\_MyProject\3C_GamePlay\Library\ScriptAssemblies\Unity.Splines.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.Mathematics.Editor">
+      <HintPath>D:\Study\UnityProject\_MyProject\3C_GamePlay\Library\ScriptAssemblies\Unity.Mathematics.Editor.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.Mathematics">
+      <HintPath>D:\Study\UnityProject\_MyProject\3C_GamePlay\Library\ScriptAssemblies\Unity.Mathematics.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.Splines.Editor">
+      <HintPath>D:\Study\UnityProject\_MyProject\3C_GamePlay\Library\ScriptAssemblies\Unity.Splines.Editor.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="AimingRig.csproj">
       <Project>{a1f9798d-4a3a-357c-6215-6c5aada80e14}</Project>
       <Name>AimingRig</Name>
+    </ProjectReference>
+    <ProjectReference Include="Unity.Splines.Examples.csproj">
+      <Project>{8606ecda-15a9-7b4f-a8e1-c5e00c1c394f}</Project>
+      <Name>Unity.Splines.Examples</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

@@ -24,6 +24,8 @@ public class PlayerStats : EntityStats<PlayerStats>
     public float acceleration = 13f;        // 步行加速度  
     public float topSpeed = 7.5f;           // 步行最高速度，按照我写的数值来做，后面就不用修bug了
     public float airAcceleration = 32f;     // 空中加速度
+    public float slopeUpwardForce = 25f;
+    public float slopeDownwardForce = 28f;
 
     [Header("Running Stats")] 
     public float runningAcceleration = 16f; // 奔跑时的加速度
@@ -77,4 +79,20 @@ public class PlayerStats : EntityStats<PlayerStats>
     public Vector3 ledgeClimbingSkinOffset;
     public float ledgeClimbingDuration = 1f;
     
+    [Header("Rail Grinding Stats")] 
+    public bool useCustomCollision = true;
+    public float grindRadiusOffset = 0.26f;
+    public float minGrindInitialSpeed = 10f;
+    public float minGrindSpeed = 5f;
+    public float grindTopSpeed = 25f;
+    
+    [Header("Rail Grinding Brake")] 
+    public bool canGrindBrake = true;
+    public float grindBrakeDeceleration = 10f;
+    
+    [Header("Rail Grinding Dash Stats")] 
+    public bool canGrindDash = true;
+    public bool applyGrindingSlopeFactor = true;
+    public float grindDashCoolDown = 0.5f;
+    public float grindDashForce = 25f;
 }

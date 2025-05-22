@@ -14,6 +14,8 @@ public class PlayerInputManager : MonoBehaviour
     protected InputAction m_stomp;
     protected InputAction m_pickAndDrop;
     protected InputAction m_releaseLedge;
+    protected InputAction m_grindBrake;
+    protected InputAction m_dash;
     
     protected float m_movementDirectionUnlockTime;  // 设置一个时间，假如按键的时间短于它，那就不让物体移动，不要让物体太鬼畜
     protected float? m_lastJumpTime;    // 设置为可空类型，是为了更精确地表示 “跳跃时间未记录” 这一状态 以及 计算机对于浮点数无法表示绝对的零，可能0，0000001这样
@@ -35,7 +37,8 @@ public class PlayerInputManager : MonoBehaviour
         m_stomp = actions["Stomp"];
         m_pickAndDrop = actions["PickAndDrop"];
         m_releaseLedge = actions["ReleaseLedge"];
-        
+        m_grindBrake = actions["Grind Brake"];
+        m_dash = actions["Dash"];
     }
     
     public virtual bool IsLookingWithMouse()
@@ -152,7 +155,8 @@ public class PlayerInputManager : MonoBehaviour
     public virtual bool GetStompDown() => m_stomp.WasPressedThisFrame();
     public virtual bool GetPickAndDropDown() => m_pickAndDrop.WasPressedThisFrame();
     public virtual bool GetReleaseLedgeDown() => m_releaseLedge.WasPressedThisFrame();
-    
+    public virtual bool GetGrindBrake() => m_grindBrake.WasPressedThisFrame();
+    public virtual bool GetDashDown() => m_dash.WasPressedThisFrame();
     
     protected virtual void Awake()
     {

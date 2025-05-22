@@ -10,6 +10,10 @@ TagManager:
   - Spring
   - Platform
   - Volume/Water
+  - Surface/Wood
+  - Surface/Grass
+  - Surface/Metal
+  - Interactive/Rail
   layers:
   - Default
   - TransparentFX
@@ -21,9 +25,9 @@ TagManager:
   - 
   - Ignore Projector
   - Camera Obstructor
-  - 
-  - 
-  - 
+  - Ignore Ledge Hanging
+  - Ignore Ledge Climbing
+  - Unstable Surface
   - 
   - 
   - 

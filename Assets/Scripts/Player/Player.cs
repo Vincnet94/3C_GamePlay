@@ -53,8 +53,15 @@ public class Player : Entity<Player>
         
         entityEvents.OnGroundEnter.AddListener(() =>
         {
+            ResetJumps();
             ResetAirSpins();
-
+        });
+        
+        entityEvents.OnRailEnter.AddListener(() =>
+        {
+            ResetJumps();
+            ResetAirSpins();
+            StartGrind();
         });
     }
     
@@ -149,7 +156,7 @@ public class Player : Entity<Player>
         var canCoyoteJump = (jumpCounter == 0) && (Time.time < lastGroundTime + stats.current.coyoteJumpThreshold);
         
         // 在地面上时 或 能多级跳 或 在土狼时间，那就能跳起来
-        if ((isGrounded || canMultiJump || canCoyoteJump) && !holding) // 改这个判断条件，holding的时候不能跳
+        if ((isGrounded || onRails || canMultiJump || canCoyoteJump) && !holding) // 改这个判断条件，holding的时候不能跳
         {
             // 还记得我们如何用代码检测InputAction吗
             if (inputs.GetJumpDown())
@@ -325,7 +332,6 @@ public class Player : Entity<Player>
             }
         }
     }
-
     public virtual void PickUp(Pickable pickable)
     {
         // 如果没有在捡起东西 且 （在地面上 或 可以在空中捡起东西）
@@ -341,7 +347,6 @@ public class Player : Entity<Player>
             playerEvents.OnPickUp?.Invoke();
         }
     }
-
     public virtual void RemovePickable()
     {
         // 如果在捡起的状态下箱子重新生成了，所以就要把手里的东西置空
@@ -435,4 +440,6 @@ public class Player : Entity<Player>
             skin.localRotation = m_skinInitRotation;
         }
     }
+    
+    public virtual void StartGrind() => states.Change<RailGrindPlayerState>();
 }

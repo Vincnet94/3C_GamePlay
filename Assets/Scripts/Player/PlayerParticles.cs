@@ -9,6 +9,9 @@ public class PlayerParticles : MonoBehaviour
     public ParticleSystem walkDust;
     public ParticleSystem landingDust;
     public ParticleSystem hurtDust;
+    public ParticleSystem dashDust;
+    public ParticleSystem speedTrails;
+    public ParticleSystem grindTrails;
     
     protected Player m_player;
 
@@ -67,16 +70,36 @@ public class PlayerParticles : MonoBehaviour
         Play(hurtDust);
     }
     
+    protected virtual void HandleDashParticle()
+    {
+        Play(dashDust);
+        Play(speedTrails);
+    }
+
+    protected virtual void HandleRailParticle()
+    {
+        if (m_player.onRails)
+        {
+            Play(grindTrails);
+        }
+        else
+        {
+            Stop(grindTrails, true);
+        }
+    }
+    
     protected void Start()
     {
         m_player = GetComponent<Player>();
         m_player.entityEvents.OnGroundEnter.AddListener(HandleLandParticle);
-        // 注意这里别写错了，这里是playerEvents中的受伤事件
         m_player.playerEvents.OnHurt.AddListener(HandleHurtParticle);
+        m_player.playerEvents.OnDashStarted.AddListener(HandleDashParticle);
+        m_player.playerEvents.OnDashEnd.AddListener(() => Stop(speedTrails, true));
     }
 
     protected virtual void Update()
     {
         HandleWalkParticle();
+        HandleRailParticle();
     }
 }
