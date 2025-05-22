@@ -28,6 +28,7 @@ Transform:
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 5, y: 0.5, z: 5}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8558112672928523331}
   m_RootOrder: 0
@@ -51,6 +52,7 @@ MeshRenderer:
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
   m_MotionVectors: 1
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
@@ -110,6 +112,7 @@ Transform:
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8558112673278878001}
   m_Father: {fileID: 0}
@@ -137,12 +140,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 8558112672928523328}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4bbaa3ea662af904c8db6d219d7e890c, type: 3}
+  m_Script: {fileID: 11500000, guid: 5d5d83c7d19040c4fb9974684ab0aabf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  waypoints: []
   mode: 0
   waitTime: 2
-  waypoints: []
 --- !u!114 &3652379756442723316
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -152,7 +155,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 8558112672928523328}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8b3cbd01477764c46a416e0fbca56a00, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cd13f0ff4e8cd340afcb6e6da2e988a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   speed: 3
