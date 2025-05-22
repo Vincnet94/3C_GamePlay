@@ -508,4 +508,27 @@ public class Player : Entity<Player>
     }
     
     public virtual void StartGrind() => states.Change<RailGrindPlayerState>();
+    
+    public virtual void Backflip(float force)
+    {
+        // 能后空翻 且 手里没拿东西
+        if (stats.current.canBackflip && !holding)
+        {
+            // 设定角色的速度
+            verticalVelocity = Vector3.up * stats.current.backflipJumpHeight;
+            lateralVelocity = -transform.forward * force;
+            
+            // 切换到后空翻状态
+            states.Change<BackflipPlayerState>();
+            playerEvents.OnBackflip?.Invoke();
+        }
+    }
+
+    public virtual void SetJumps(int amount) => jumpCounter = amount;
+    // 后空翻自己的位移行为
+    public virtual void BackflipAcceleration()
+    {
+        var direction = inputs.GetMovementCameraDirection();
+        Accelerate(direction, stats.current.backflipTurningDrag, stats.current.backflipAirAcceleration, stats.current.backflipTopSpeed);
+    }
 }

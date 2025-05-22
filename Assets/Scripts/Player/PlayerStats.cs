@@ -106,4 +106,16 @@ public class PlayerStats : EntityStats<PlayerStats>
     public float swimDeceleration = 3f;
     public float swimTopSpeed = 4f;
     public float swimDiveForce = 15f;
+    
+    // 这里相较14节的内容有部分修改
+    [Header("Backflip Stats")] 
+    public bool canBackflip = true;
+    public bool backflipLockMovement = true;
+    public float backflipJumpHeight = 23f;
+    public float backflipGravity = 35f;
+    public float backflipTurningDrag = 2.5f;
+    public float backflipAirAcceleration = 12f;
+    public float backflipTopSpeed = 7.5f;
+    public float backflipBackwardForce = 4f;
+    public float backflipBackwardTurnForce = 8f;
 }

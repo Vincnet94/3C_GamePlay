@@ -15,14 +15,28 @@ public class BrakePlayerState : PlayerState
 
     protected override void OnStep(Player entity)
     {
-        entity.Fall();
-        entity.Jump();
-        entity.Decelerate();
+        var inputDirection = entity.inputs.GetMovementCameraDirection();
         
-        // 当侧向速度为0的时候，我们要切换到idle的状态，毕竟你都停下来了，总不能一直是刹车的动作吧
-        if (entity.lateralVelocity.sqrMagnitude == 0)
+        // 当目前输入方向与角色面朝向相反时 按下跳跃键
+        if (entity.stats.current.canBackflip && 
+            Vector3.Dot(inputDirection, entity.transform.forward) < 0 &&
+            entity.inputs.GetJumpDown())
         {
-            entity.states.Change<IdlePlayerState>();
+            // 后空翻
+            entity.Backflip(entity.stats.current.backflipBackwardTurnForce);
+        }
+        else
+        {
+            // 否则就是刹车状态的检测
+            entity.SnapToGround();
+            entity.Jump();
+            entity.Fall();
+            entity.Decelerate();
+        
+            if (entity.lateralVelocity.sqrMagnitude == 0)
+            {
+                entity.states.Change<IdlePlayerState>();
+            }
         }
     }
 

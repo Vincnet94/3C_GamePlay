@@ -149,6 +149,12 @@ public class PlayerInputManager : MonoBehaviour
         return false;
     }
     
+    // 这是为了在后空翻时锁定移动操作，不锁定移动会出问题
+    public virtual void LockMovementDirection(float duration = 0.25f)
+    {
+        m_movementDirectionUnlockTime = Time.time + duration;
+    }
+    
     
     public virtual bool GetRun() => m_run.IsPressed();
     public virtual bool GetRunUp() => m_run.WasReleasedThisFrame();

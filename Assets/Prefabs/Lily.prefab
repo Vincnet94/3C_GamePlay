@@ -758,7 +758,7 @@ MonoBehaviour:
   - StompPlayerState
   - LedgeHangingPlayerState
   - LedgeClimbingPlayerState
-  - SpinPlayerState
+  - BackflipPlayerState
   - SpinPlayerState
   - SpinPlayerState
   - RailGrindPlayerState
