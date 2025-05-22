@@ -160,6 +160,9 @@
     <Compile Include="Assets\Scripts\Misc\GridPlatform.cs" />
     <Compile Include="Assets\Scripts\Player\States\RailGrindPlayerState.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerFootsteps.cs" />
+    <Compile Include="Assets\Scripts\Misc\Volume.cs" />
+    <Compile Include="Assets\Scripts\Entity\EntityVolumeEffect.cs" />
+    <Compile Include="Assets\Scripts\Player\States\SwimPlayerState.cs" />
     <None Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\UXML\PaintUI.uxml" />
     <None Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Shader\InterpolateSpline.compute" />
     <None Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\FadeOutNearbyObjects\FadeOut.shader" />

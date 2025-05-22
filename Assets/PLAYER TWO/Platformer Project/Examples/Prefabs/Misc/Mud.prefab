@@ -31,6 +31,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_RootOrder: 0
@@ -54,6 +55,7 @@ MeshRenderer:
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
   m_MotionVectors: 1
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
@@ -106,13 +108,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 2091592689068177091}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de587aa62637b534a90ac5585d02e43f, type: 3}
+  m_Script: {fileID: 11500000, guid: a090ba15eb57a64418f77508560cd04d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  onEnter:
+  OnEnter:
     m_PersistentCalls:
       m_Calls: []
-  onExit:
+  OnExit:
     m_PersistentCalls:
       m_Calls: []
   enterClip: {fileID: 8300000, guid: d1912019cbfa0ed498ed86c2d4c0b54d, type: 3}
@@ -126,7 +128,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2091592689068177091}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 287e4ea4d0bc4f14f9b01d3ae3b4e176, type: 3}
+  m_Script: {fileID: 11500000, guid: 0a9f75dcc7ead8e4389cde23bd31b043, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   velocityConversion: 0.25

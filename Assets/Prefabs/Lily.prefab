@@ -750,7 +750,7 @@ MonoBehaviour:
   - HurtPlayerState
   - HurtPlayerState
   - HurtPlayerState
-  - HurtPlayerState
+  - SwimPlayerState
   - HurtPlayerState
   - HurtPlayerState
   - SpinPlayerState

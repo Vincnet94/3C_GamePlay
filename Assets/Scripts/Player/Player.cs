@@ -15,10 +15,13 @@ public class Player : Entity<Player>
     protected Vector3 m_skinInitPosition;
     protected Quaternion m_skinInitRotation;
     
+    protected const float k_waterExitOffset = 0.25f;    // 离开水面的偏移量
+    
     public PlayerInputManager inputs { get; protected set; }
     public PlayerStatsManager stats { get; protected set; }
     public Health health { get; protected set; }
     public Pickable pickable { get; protected set; }    // 捡起的箱子是谁
+    public Collider water { get; protected set; }   // 记录一下到底在哪个水里面
     
     public int jumpCounter { get; protected set; }  // 这是跳跃计数器
     public bool holding { get; protected set; }     // 这个属性判断人物是不是在举东西
@@ -64,6 +67,64 @@ public class Player : Entity<Player>
             StartGrind();
         });
     }
+    
+    protected void OnTriggerStay(Collider other)
+    {
+        // 检测到在和Trigger接触时，看看是不是和水解除了
+        if (other.CompareTag(GameTags.VolumeWater))
+        {
+            // 如果是和水接触且不在水里，且水已经包含玩家的位置了
+            if (!onWater && other.bounds.Contains(unsizedPosition))
+            {
+                // 进入水里
+                EnterWater(other);
+            }
+            else if (onWater) // 否则不在水里的时候
+            {
+                // 设定一个脱离的坐标
+                var exitPoint = position + Vector3.down * k_waterExitOffset;
+                // 不包含这个偏移坐标，就退出水里
+                if (!other.bounds.Contains(exitPoint))
+                {
+                    ExitWater();
+                }
+            }
+        }
+    }
+    
+    public virtual void WaterAcceleration(Vector3 direction)
+    {
+        // 这就是按在水里的系数进行加速
+        Accelerate(direction, stats.current.waterTurningDrag, stats.current.swimAcceleration, stats.current.swimTopSpeed);
+    }
+
+    public virtual void WaterFaceDirection(Vector3 direction)
+    {
+        // 按水里系数减速
+        FaceDirection(direction, stats.current.waterRotationSpeed);
+    }
+    
+    public virtual void EnterWater(Collider water)
+    {
+        // 进入水里，不在水里且血量没空的时候，才能进去
+        if (!onWater && !health.isEmpty)
+        {
+            onWater = true;
+            // 手里不能拿东西
+            Throw();
+            this.water = water;
+            states.Change<SwimPlayerState>();
+        }
+    }
+
+    public virtual void ExitWater()
+    {
+        if (onWater)
+        {
+            onWater = false;
+        }
+    }
+
     
     public virtual void ResetAirSpins() => airSpinCounter = 0;
     
