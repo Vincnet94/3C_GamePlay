@@ -38,6 +38,7 @@ public class BackflipPlayerState : PlayerState
             entity.Spin();
             entity.AirDive();
             entity.StompAttack();
+            entity.Glide();
         }
     }
 

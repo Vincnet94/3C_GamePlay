@@ -139,4 +139,10 @@ public class PlayerStats : EntityStats<PlayerStats>
     public float airDiveSlopeFriction = 12f;
     public float airDiveGroundLeapHeight = 10f;
     public float airDiveRotationSpeed = 45f;
+    
+    [Header("Gliding Stats")] 
+    public bool canGlide = true;
+    public float glidingGravity = 10f;
+    public float glidingMaxFallSpeed = 2f;
+    public float glidingTurningDrag = 8f;
 }

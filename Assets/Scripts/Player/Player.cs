@@ -606,4 +606,13 @@ public class Player : Entity<Player>
 
         return false;
     }
+    
+    public virtual void Glide()
+    {
+        // 不在地上 按了滑翔伞的键 在下落 能打开滑翔伞
+        if (!isGrounded && inputs.GetGlide() && verticalVelocity.y <= 0 && stats.current.canGlide)
+        {
+            states.Change<GlidingPlayerState>();
+        }
+    }
 }

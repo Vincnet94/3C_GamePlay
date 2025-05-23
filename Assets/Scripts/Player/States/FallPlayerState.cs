@@ -24,6 +24,7 @@ public class FallPlayerState : PlayerState
         entity.Spin();
         entity.StompAttack();
         entity.AirDive();
+        entity.Glide();
         entity.PickAndThrow();
         entity.StompAttack();
         entity.LedgeGrab();
