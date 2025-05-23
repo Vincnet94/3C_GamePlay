@@ -531,4 +531,19 @@ public class Player : Entity<Player>
         var direction = inputs.GetMovementCameraDirection();
         Accelerate(direction, stats.current.backflipTurningDrag, stats.current.backflipAirAcceleration, stats.current.backflipTopSpeed);
     }
+    
+    public virtual void ResizeCollider(float height)
+    {
+        // 重新计算碰撞体高度，并重新计算碰撞体中心
+        var delta = height - this.height;
+        controller.height = height;
+        controller.center += Vector3.up * delta * 0.5f;
+    }
+    // 这里我没有第二次封装，感觉没什么必要
+    public virtual bool canStandUp => !SphereCast(Vector3.up, originHeight, out _);
+    
+    public virtual void CrawlingAccelerate(Vector3 direction)
+    {
+        Accelerate(direction, stats.current.crawlingTurningSpeed, stats.current.crawlingAcceleration, stats.current.crawlingTopSpeed);
+    }
 }

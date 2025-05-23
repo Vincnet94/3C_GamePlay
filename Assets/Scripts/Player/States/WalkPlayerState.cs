@@ -60,6 +60,11 @@ public class WalkPlayerState : PlayerState
                 entity.states.Change<IdlePlayerState>();
             }
         }
+        
+        if (entity.inputs.GetCrouchAndCrawl())
+        {
+            entity.states.Change<CrouchPlayerState>();
+        }
     }
 
     protected override void OnContact(Player entity, Collider other)

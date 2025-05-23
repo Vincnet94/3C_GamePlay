@@ -751,8 +751,8 @@ MonoBehaviour:
   - HurtPlayerState
   - HurtPlayerState
   - SwimPlayerState
-  - HurtPlayerState
-  - HurtPlayerState
+  - CrouchPlayerState
+  - CrawlingPlayerState
   - SpinPlayerState
   - SpinPlayerState
   - StompPlayerState

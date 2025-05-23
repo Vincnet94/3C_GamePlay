@@ -118,4 +118,14 @@ public class PlayerStats : EntityStats<PlayerStats>
     public float backflipTopSpeed = 7.5f;
     public float backflipBackwardForce = 4f;
     public float backflipBackwardTurnForce = 8f;
+    
+    [Header("Crouch Stats")] 
+    public float crouchHeight = 1f;
+    public float crouchFriction = 10f;
+    
+    [Header("Crawling Stats")] 
+    public float crawlingAcceleration = 8f;
+    public float crawlingFriction = 32f;
+    public float crawlingTopSpeed = 2.5f;
+    public float crawlingTurningSpeed = 3f;
 }
