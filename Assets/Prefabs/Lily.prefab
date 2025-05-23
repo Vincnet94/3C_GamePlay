@@ -901,7 +901,7 @@ MonoBehaviour:
   - LedgeClimbingPlayerState
   - BackflipPlayerState
   - GlidingPlayerState
-  - SpinPlayerState
+  - DashPlayerState
   - RailGrindPlayerState
 --- !u!114 &3803066702469320775
 MonoBehaviour:

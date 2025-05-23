@@ -19,7 +19,8 @@ public class WalkPlayerState : PlayerState
         entity.Jump();
         entity.Fall();
         entity.Spin();
-        entity.PickAndThrow(); 
+        entity.PickAndThrow();
+        entity.Dash();
         entity.RegularSlopeFactor();
         
         // 移动的话就要拿到他相机的方向了，要做一些处理

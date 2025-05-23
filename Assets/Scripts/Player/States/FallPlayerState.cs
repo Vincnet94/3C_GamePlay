@@ -26,8 +26,8 @@ public class FallPlayerState : PlayerState
         entity.AirDive();
         entity.Glide();
         entity.PickAndThrow();
-        entity.StompAttack();
         entity.LedgeGrab();
+        entity.Dash();
         
         // 如果人物在地面上，那就不需要掉落，让他变成idle
         if (entity.isGrounded)

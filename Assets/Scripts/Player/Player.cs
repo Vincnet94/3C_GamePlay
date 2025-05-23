@@ -28,7 +28,8 @@ public class Player : Entity<Player>
     public bool holding { get; protected set; }     // 这个属性判断人物是不是在举东西
     public bool onWater { get; protected set; }
     public int airSpinCounter { get; protected set; }    // 在空中时攻击的次数
-    
+    public int airDashCounter { get; protected set; }
+    public float lastDashTime { get; protected set; }
     
     protected virtual void InitializedInputs() => inputs = GetComponent<PlayerInputManager>();
     protected virtual void InitializedStats() => stats = GetComponent<PlayerStatsManager>();
@@ -59,12 +60,14 @@ public class Player : Entity<Player>
         {
             ResetJumps();
             ResetAirSpins();
+            ResetAirDash();
         });
         
         entityEvents.OnRailEnter.AddListener(() =>
         {
             ResetJumps();
             ResetAirSpins();
+            ResetAirDash();
             StartGrind();
         });
     }
@@ -615,4 +618,29 @@ public class Player : Entity<Player>
             states.Change<GlidingPlayerState>();
         }
     }
+    
+    public virtual void Dash()
+    {
+        // 什么时候能在空中冲刺？
+        // 属性允许，人物不在地面，空中冲刺次数没达到上限
+        var canAirDash = stats.current.canAirDash && !isGrounded && airDashCounter < stats.current.allowedAirDashTimes;
+        // 什么时候允许地面冲刺？
+        // 属性允许，人物在地面，没有在冲刺冷却时间内
+        var canGroundDash = stats.current.canGroundDash && isGrounded &&
+                            Time.time - lastDashTime > stats.current.groundDashCoolDown;
+        // 如果满足冲刺条件
+        if (inputs.GetDashDown() && (canAirDash || canGroundDash))
+        {
+            // 不在地面时空中冲刺次数加一
+            if (!isGrounded)
+            {
+                airDashCounter++;
+            }
+
+            lastDashTime = Time.time;
+            states.Change<DashPlayerState>();
+        }
+    }
+
+    public virtual void ResetAirDash() => airDashCounter = 0;
 }

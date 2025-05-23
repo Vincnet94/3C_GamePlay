@@ -173,6 +173,7 @@
     <Compile Include="Assets\Scripts\Player\States\AirDivePlayerState.cs" />
     <Compile Include="Assets\Scripts\Misc\Glider.cs" />
     <Compile Include="Assets\Scripts\Player\States\GlidingPlayerState.cs" />
+    <Compile Include="Assets\Scripts\Player\States\DashPlayerState.cs" />
     <None Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\UXML\PaintUI.uxml" />
     <None Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Shader\InterpolateSpline.compute" />
     <None Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\FadeOutNearbyObjects\FadeOut.shader" />

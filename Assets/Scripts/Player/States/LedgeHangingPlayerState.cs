@@ -16,14 +16,18 @@ public class LedgeHangingPlayerState : PlayerState
         {
             entity.StopCoroutine(m_clearParentRoutine);
         }
+        
         // 我们不知道人物接下来是要走了还是要接着在这个物体上爬，所以先把保留父对象设置为false
         m_keepParent = false;
         // skin 就是 lily 预制体里面的模型，这里就是要修改模型位置
         // entity.stats.current.ledgeHangingSkinOffset 是一个 Vector3 类型的变量，这个值没有修改过，所以是（0，0，0）
         // 那么这里就是将偏移量旋转到角色模型的方向来，然后给角色模型加上偏移量
         entity.skin.position += entity.transform.rotation * entity.stats.current.ledgeHangingSkinOffset;
+        
         // 重设跳跃次数，这个函数没有实现，其实就是跳跃次数 = 0，挂在墙上的时候也能按下空格进行跳跃
         entity.ResetJumps();
+        entity.ResetAirDash();
+        entity.ResetAirSpins();
     }
 
     protected override void OnExit(Player entity)
