@@ -26,6 +26,8 @@ public class PlayerStats : EntityStats<PlayerStats>
     public float airAcceleration = 32f;     // 空中加速度
     public float slopeUpwardForce = 25f;
     public float slopeDownwardForce = 28f;
+    public bool applySlopeFactor = true;
+    public float slopeFriction = 18f;
 
     [Header("Running Stats")] 
     public float runningAcceleration = 16f; // 奔跑时的加速度
@@ -128,4 +130,13 @@ public class PlayerStats : EntityStats<PlayerStats>
     public float crawlingFriction = 32f;
     public float crawlingTopSpeed = 2.5f;
     public float crawlingTurningSpeed = 3f;
+    
+    [Header("Air Dive Stats")] 
+    public bool canAirDive = true;
+    public bool applyDiveSlopeFactor = true;
+    public float airDiveForwardForce = 16f;
+    public float airDiveFriction = 32f;
+    public float airDiveSlopeFriction = 12f;
+    public float airDiveGroundLeapHeight = 10f;
+    public float airDiveRotationSpeed = 45f;
 }

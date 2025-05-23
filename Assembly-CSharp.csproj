@@ -170,6 +170,7 @@
     <Compile Include="Assets\Scripts\Player\States\BackflipPlayerState.cs" />
     <Compile Include="Assets\Scripts\Player\States\CrouchPlayerState.cs" />
     <Compile Include="Assets\Scripts\Player\States\CrawlingPlayerState.cs" />
+    <Compile Include="Assets\Scripts\Player\States\AirDivePlayerState.cs" />
     <None Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\UXML\PaintUI.uxml" />
     <None Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Shader\InterpolateSpline.compute" />
     <None Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\FadeOutNearbyObjects\FadeOut.shader" />

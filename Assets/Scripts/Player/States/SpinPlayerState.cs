@@ -23,6 +23,7 @@ public class SpinPlayerState : PlayerState
         entity.Gravity();
         entity.SnapToGround();
         entity.StompAttack();
+        entity.AirDive();
         entity.AccelerateToInputDirection();
         
         // 如果进入状态的时间超过了攻击的时间，就要退出状态

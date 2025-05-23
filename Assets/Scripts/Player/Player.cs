@@ -16,6 +16,7 @@ public class Player : Entity<Player>
     protected Quaternion m_skinInitRotation;
     
     protected const float k_waterExitOffset = 0.25f;    // 离开水面的偏移量
+    protected readonly float m_slopingGroundAngle = 20f;
     
     public PlayerInputManager inputs { get; protected set; }
     public PlayerStatsManager stats { get; protected set; }
@@ -545,5 +546,64 @@ public class Player : Entity<Player>
     public virtual void CrawlingAccelerate(Vector3 direction)
     {
         Accelerate(direction, stats.current.crawlingTurningSpeed, stats.current.crawlingAcceleration, stats.current.crawlingTopSpeed);
+    }
+
+    public virtual void AirDive()
+    {
+        // 什么时候能进入滑行状态，满足这一堆条件就可以
+        if (stats.current.canAirDive && !isGrounded && !holding && inputs.GetAirDive())
+        {
+            states.Change<AirDivePlayerState>();
+            playerEvents.OnAirDive?.Invoke();
+        }
+    }
+
+    public virtual void RegularSlopeFactor()
+    {
+        // 在斜坡上走路判定用到的
+        if (stats.current.applySlopeFactor)
+        {
+            SlopeFactor(stats.current.slopeUpwardForce, stats.current.slopeDownwardForce);
+        }
+    }
+    
+    public virtual void SlopeFactor(float upwardForce, float downwardForce)
+    {
+        // 斜坡滑行，如果不在地上 或者 不是在坡上，就不属于这个函数计算的内容
+        if (!isGrounded || !OnSlopingGround())
+        {
+            return;
+        }
+        
+        // 算一下斜面法线方向在垂直向上的方向上的投影长度，即垂直向上方向与斜面法线方向的点积
+        var factor = Vector3.Dot(Vector3.up, groundNormal);
+        // 要滑行的坡往上走就是 false，坡往下走就是 true
+        var downwards = Vector3.Dot(localSlopeDirection, lateralVelocity) > 0;
+        // 获取对应的倍乘系数
+        var multiplier = downwards ? downwardForce : upwardForce;
+        // 计算在坡度上面获取到的速度
+        var delta = factor * multiplier * Time.deltaTime;
+        // 按照下坡方向给速度，面朝上坡肯定获得负速度，要减速，面朝下坡就是正的
+        lateralVelocity += localSlopeDirection * delta;
+    }
+
+    public virtual bool OnSlopingGround()
+    {
+        // 是不是在斜坡上，首先就是在地上，然后地面角大于设定值
+        if (isGrounded && groundAngle > m_slopingGroundAngle)
+        {
+            // 发射射线检测，从角色本身出发，向下发射一条 height * 2f 长度的射线检测
+            if (Physics.Raycast(transform.position, -transform.up, out var hit, height * 2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                // 如果碰到东西了，检测一下坡度是否大于设定值，大于的话就是在斜坡上，否则不是
+                return Vector3.Angle(hit.normal, Vector3.up) > m_slopingGroundAngle;
+            }
+            else // 没碰到说明坡度很大
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -36,6 +36,7 @@ public class BackflipPlayerState : PlayerState
         else if (entity.verticalVelocity.y < 0)
         {
             entity.Spin();
+            entity.AirDive();
             entity.StompAttack();
         }
     }

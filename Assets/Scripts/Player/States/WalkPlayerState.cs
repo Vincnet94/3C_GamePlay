@@ -20,6 +20,7 @@ public class WalkPlayerState : PlayerState
         entity.Fall();
         entity.Spin();
         entity.PickAndThrow(); 
+        entity.RegularSlopeFactor();
         
         // 移动的话就要拿到他相机的方向了，要做一些处理
         // 单位向量，为(axis.x, 0, axis.y) ，其中 ∈[-1,1]

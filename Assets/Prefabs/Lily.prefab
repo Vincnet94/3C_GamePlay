@@ -754,7 +754,7 @@ MonoBehaviour:
   - CrouchPlayerState
   - CrawlingPlayerState
   - SpinPlayerState
-  - SpinPlayerState
+  - AirDivePlayerState
   - StompPlayerState
   - LedgeHangingPlayerState
   - LedgeClimbingPlayerState
