@@ -43,5 +43,6 @@ public class DashPlayerState : PlayerState
     protected override void OnContact(Player entity, Collider other)
     {
         entity.PushRigidbody(other);
+        entity.WallDrag(other);
     }
 }

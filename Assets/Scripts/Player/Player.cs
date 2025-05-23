@@ -30,6 +30,7 @@ public class Player : Entity<Player>
     public int airSpinCounter { get; protected set; }    // 在空中时攻击的次数
     public int airDashCounter { get; protected set; }
     public float lastDashTime { get; protected set; }
+    public Vector3 lastWallNormal { get; protected set; }   // 上次蹬墙跳的方向
     
     protected virtual void InitializedInputs() => inputs = GetComponent<PlayerInputManager>();
     protected virtual void InitializedStats() => stats = GetComponent<PlayerStatsManager>();
@@ -215,6 +216,24 @@ public class Player : Entity<Player>
     protected override bool EvaluateLanding(RaycastHit hit)
     {
         return base.EvaluateLanding(hit) && !hit.collider.CompareTag(GameTags.Spring); 
+    }
+    
+    protected override void HandleSlopeLimit(RaycastHit hit)
+    {
+        if (onWater) return;
+    
+        var slopeDirection = Vector3.Cross(hit.normal, Vector3.Cross(hit.normal, Vector3.up));
+        slopeDirection = slopeDirection.normalized;
+        controller.Move(slopeDirection * stats.current.slideForce * Time.deltaTime);
+    }
+
+    protected override void HandleHighLedge(RaycastHit hit)
+    {
+        if (onWater) return;
+    
+        var edgeNormal = hit.point - position;
+        var edgePushDirection = Vector3.Cross(edgeNormal, Vector3.Cross(edgeNormal, Vector3.up));
+        controller.Move(edgePushDirection * stats.current.gravity * Time.deltaTime);
     }
     
     public virtual void Jump()
@@ -643,4 +662,36 @@ public class Player : Entity<Player>
     }
 
     public virtual void ResetAirDash() => airDashCounter = 0;
+
+    public virtual void WallDrag(Collider other)
+    {
+        // 如果属性支持，在掉落中，手里没拿东西，碰到的物体不是刚体
+        if (stats.current.canWallDrag && velocity.y <= 0 && !holding && !other.TryGetComponent<Rigidbody>(out _))
+        {
+            // 如果 向前发射胶囊体射线，检测是是规定layer中的东西 且 没有检测到边缘
+            if (CapsuleCast(transform.forward, 0.25f, out var hit, stats.current.wallDragLayers) && !DetectingLedge(0.25f, height, out _))
+            {
+                // 如果碰到的物体时platform
+                if (hit.collider.CompareTag(GameTags.Platform))
+                {
+                    // 设置父对象
+                    transform.parent = hit.transform;
+                }
+                // 记录法线方向
+                lastWallNormal = hit.normal;
+                states.Change<WallDragPlayerState>();
+            }
+        }
+    }
+
+    public virtual void DirectionalJump(Vector3 direction, float height, float distance)
+    {
+        // 蹬墙跳了，次数+1
+        jumpCounter++;
+        // 垂直速度增加
+        verticalVelocity = Vector3.up * height;
+        // 水平速度按照方向增加
+        lateralVelocity = direction * distance;
+        playerEvents.OnJump?.Invoke();
+    }
 }

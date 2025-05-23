@@ -212,8 +212,11 @@ public class PlayerCamera : MonoBehaviour
     }
     protected virtual bool VerticalFollowingStates()
     {
-        // 先不管
-        return false;
+        return player.states.IsCurrentOfType(typeof(SwimPlayerState)) ||
+               player.states.IsCurrentOfType(typeof(WallDragPlayerState)) ||
+               player.states.IsCurrentOfType(typeof(LedgeHangingPlayerState)) ||
+               player.states.IsCurrentOfType(typeof(LedgeClimbingPlayerState)) ||
+               player.states.IsCurrentOfType(typeof(RailGrindPlayerState));
     }
 
     // 初始化一些参数

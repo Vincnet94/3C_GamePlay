@@ -67,6 +67,10 @@ public class AirDivePlayerState : PlayerState
 
     protected override void OnContact(Player entity, Collider other)
     {
+        if (!entity.isGrounded)
+        {
+            entity.WallDrag(other);
+        }
     }
 }
 

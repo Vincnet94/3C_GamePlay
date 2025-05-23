@@ -15,6 +15,7 @@ public class PlayerStats : EntityStats<PlayerStats>
     public float gravityTopSpeed = 50f;     // 最大下落速度
     public float fallGravity = 65f;         // 下落时的重力，比 gravity 大，为了增强下落手感
     public float snapForce = 15f;           // 控制角色被拉向地面的力的大小
+    public float slideForce = 10f;
     
     [Header("Motion Stats")] 
     public float brakeThreshold = -0.8f;    // 刹车阈值
@@ -153,4 +154,13 @@ public class PlayerStats : EntityStats<PlayerStats>
     public float dashDuration = 0.3f;
     public float groundDashCoolDown = 0.5f;
     public int allowedAirDashTimes = 1;
+    
+    [Header("Wall Drag Stats")] 
+    public bool canWallDrag = true;
+    public bool wallJumpLockMovement = true;
+    public LayerMask wallDragLayers;
+    public Vector3 wallDragSkinOffset;
+    public float wallDragGravity = 12f;
+    public float wallJumpDistance = 8f;
+    public float wallJumpHeight = 15f;
 }

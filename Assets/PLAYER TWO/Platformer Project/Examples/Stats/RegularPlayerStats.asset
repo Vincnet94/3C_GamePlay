@@ -18,31 +18,36 @@ MonoBehaviour:
   gravityTopSpeed: 50
   fallGravity: 65
   snapForce: 15
+  slideForce: 10
   brakeThreshold: -0.8
-  deceleration: 28
-  friction: 16
-  turningDrag: 28
-  acceleration: 13
+  deceleration: 30
+  friction: 28
+  turningDrag: 30
+  acceleration: 16
   topSpeed: 7.5
   airAcceleration: 32
-  runningAcceleration: 16
+  slopeUpwardForce: 25
+  slopeDownwardForce: 28
+  applySlopeFactor: 1
+  slopeFriction: 18
+  runningAcceleration: 20
   runningTopSpeed: 9
   runningTurnnignDrag: 14
   multiJumps: 1
   coyoteJumpThreshold: 0.15
-  maxJumpHeight: 17
+  maxJumpHeight: 19
   minJumpHeight: 10
   canStompAttack: 1
   stompAirTime: 0.8
   stompDownwardForce: 20
   stompGroundTime: 0.5
   stompGroundLeapHeight: 10
-  hurtBackwardsForce: 5
-  hurtUpwardsForce: 10
+  hurtBackwardsForce: 13
+  hurtUpwardsForce: 8
   canSpin: 1
   canAirSpin: 1
   allowedAirSpinCount: 1
-  airSpinUpwardForce: 10
+  airSpinUpwardForce: 12
   spinDuration: 0.5
   canPickUp: 1
   throwVelocityMultiplier: 1.5
@@ -65,3 +70,64 @@ MonoBehaviour:
     m_Bits: 769
   ledgeClimbingSkinOffset: {x: 0, y: 0, z: 0}
   ledgeClimbingDuration: 1
+  useCustomCollision: 1
+  grindRadiusOffset: 0.26
+  minGrindInitialSpeed: 10
+  minGrindSpeed: 5
+  grindTopSpeed: 25
+  canGrindBrake: 1
+  grindBrakeDeceleration: 10
+  canGrindDash: 1
+  applyGrindingSlopeFactor: 1
+  grindDashCoolDown: 0.5
+  grindDashForce: 25
+  waterConversion: 0.35
+  waterRotationSpeed: 360
+  waterUpwardForce: 8
+  waterJumpHeight: 15
+  waterTurningDrag: 2.5
+  swimAcceleration: 4
+  swimDeceleration: 3
+  swimTopSpeed: 4
+  swimDiveForce: 15
+  canBackflip: 1
+  backflipLockMovement: 1
+  backflipJumpHeight: 23
+  backflipGravity: 35
+  backflipTurningDrag: 2.5
+  backflipAirAcceleration: 12
+  backflipTopSpeed: 7.5
+  backflipBackwardForce: 4
+  backflipBackwardTurnForce: 8
+  crouchHeight: 1
+  crouchFriction: 10
+  crawlingAcceleration: 8
+  crawlingFriction: 32
+  crawlingTopSpeed: 2.5
+  crawlingTurningSpeed: 3
+  canAirDive: 1
+  applyDiveSlopeFactor: 1
+  airDiveForwardForce: 16
+  airDiveFriction: 32
+  airDiveSlopeFriction: 12
+  airDiveGroundLeapHeight: 10
+  airDiveRotationSpeed: 45
+  canGlide: 1
+  glidingGravity: 10
+  glidingMaxFallSpeed: 2
+  glidingTurningDrag: 8
+  canAirDash: 1
+  canGroundDash: 1
+  dashForce: 25
+  dashDuration: 0.3
+  groundDashCoolDown: 0.5
+  allowedAirDashTimes: 1
+  canWallDrag: 1
+  wallJumpLockMovement: 1
+  wallDragLayers:
+    serializedVersion: 2
+    m_Bits: 3585
+  wallDragSkinOffset: {x: 0, y: 0, z: 0}
+  wallDragGravity: 12
+  wallJumpDistance: 8
+  wallJumpHeight: 15

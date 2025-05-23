@@ -42,7 +42,7 @@ public class GlidingPlayerState : PlayerState
 
     protected override void OnContact(Player entity, Collider other)
     {
-        
+        entity.WallDrag(other);
     }
 
     protected virtual void HandleGlidingGravity(Player player)

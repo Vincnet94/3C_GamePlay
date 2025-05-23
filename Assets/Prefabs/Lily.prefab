@@ -889,7 +889,7 @@ MonoBehaviour:
   - FallPlayerState
   - HurtPlayerState
   - HurtPlayerState
-  - HurtPlayerState
+  - WallDragPlayerState
   - HurtPlayerState
   - SwimPlayerState
   - CrouchPlayerState

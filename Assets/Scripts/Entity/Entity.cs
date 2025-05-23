@@ -292,7 +292,7 @@ public abstract class Entity<T> : Entity where T : Entity<T>
 
                 if (Vector3.Angle(hit.normal, Vector3.up) >= controller.slopeLimit)
                 {
-                    // HandleSlopeLimit(hit);
+                    HandleSlopeLimit(hit);
                 }
             }
             else
@@ -418,7 +418,11 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         // 应用： 判断能否跨越台阶 && 判断角色着陆时所在地面的坡度是否在可接受范围内
         return IsPointUnderStep(hit.point) && Vector3.Angle(hit.normal, Vector3.up) < controller.slopeLimit;
     }
-    
+
+    protected virtual void HandleSlopeLimit(RaycastHit hit)
+    {
+    }
+
     // 处理实体碰到高边缘时的情况，如 高于角色步高的台阶、坡度太陡的地面
     protected virtual void HandleHighLedge(RaycastHit hit)
     {
