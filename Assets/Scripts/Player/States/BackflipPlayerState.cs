@@ -47,5 +47,6 @@ public class BackflipPlayerState : PlayerState
         // 后空翻碰到东西的话看看能不能给推开
         entity.PushRigidbody(other);
         entity.WallDrag(other);
+        entity.GrabPole(other);
     }
 }

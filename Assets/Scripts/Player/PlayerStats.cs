@@ -163,4 +163,13 @@ public class PlayerStats : EntityStats<PlayerStats>
     public float wallDragGravity = 12f;
     public float wallJumpDistance = 8f;
     public float wallJumpHeight = 15f;
+    
+    [Header("Pole Climb Stats")] 
+    public bool canPoleClimb = true;
+    public Vector3 poleClimbSkinOffset;
+    public float poleClimbUpSpeed = 3f;
+    public float poleClimbDownSpeed = 8f;
+    public float poleClimbRotationSpeed = 2f;
+    public float poleClimbJumpDistance = 8f;
+    public float poleClimbJumpHeight = 15f;
 }

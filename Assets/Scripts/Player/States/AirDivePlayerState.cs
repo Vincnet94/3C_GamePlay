@@ -70,6 +70,7 @@ public class AirDivePlayerState : PlayerState
         if (!entity.isGrounded)
         {
             entity.WallDrag(other);
+            entity.GrabPole(other);
         }
     }
 }

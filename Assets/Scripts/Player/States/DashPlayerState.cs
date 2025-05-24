@@ -44,5 +44,6 @@ public class DashPlayerState : PlayerState
     {
         entity.PushRigidbody(other);
         entity.WallDrag(other);
+        entity.GrabPole(other);
     }
 }

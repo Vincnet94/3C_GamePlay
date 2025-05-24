@@ -23,6 +23,7 @@ public class Player : Entity<Player>
     public Health health { get; protected set; }
     public Pickable pickable { get; protected set; }    // 捡起的箱子是谁
     public Collider water { get; protected set; }   // 记录一下到底在哪个水里面
+    public Pole pole { get; protected set; }
     
     public int jumpCounter { get; protected set; }  // 这是跳跃计数器
     public bool holding { get; protected set; }     // 这个属性判断人物是不是在举东西
@@ -31,6 +32,7 @@ public class Player : Entity<Player>
     public int airDashCounter { get; protected set; }
     public float lastDashTime { get; protected set; }
     public Vector3 lastWallNormal { get; protected set; }   // 上次蹬墙跳的方向
+    
     
     protected virtual void InitializedInputs() => inputs = GetComponent<PlayerInputManager>();
     protected virtual void InitializedStats() => stats = GetComponent<PlayerStatsManager>();
@@ -696,4 +698,14 @@ public class Player : Entity<Player>
     }
     
     public virtual bool isAlive => !health.isEmpty;
+
+
+    public virtual void GrabPole(Collider other)
+    {
+        if (stats.current.canPoleClimb && velocity.y <= 0 && !holding && other.TryGetComponent(out Pole pole))
+        {
+            this.pole = pole;
+            states.Change<PoleClimbingPlayerState>();
+        }
+    }
 }
