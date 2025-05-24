@@ -694,4 +694,6 @@ public class Player : Entity<Player>
         lateralVelocity = direction * distance;
         playerEvents.OnJump?.Invoke();
     }
+    
+    public virtual bool isAlive => !health.isEmpty;
 }

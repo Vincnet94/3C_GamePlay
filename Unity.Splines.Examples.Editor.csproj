@@ -41,14 +41,14 @@
     <ImplicitlyExpandDesignTimeFacades>false</ImplicitlyExpandDesignTimeFacades>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Editor\Tools\SpeedTiltTool.cs" />
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Editor\Tools\SplineDataToolBase.cs" />
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Editor\Tools\WidthTool.cs" />
     <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Editor\Tools\DriftTool.cs" />
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Editor\LoftRoadEditor.cs" />
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Editor\Tools\SpeedTiltDropdown.cs" />
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Editor\PackageDependencyChecker.cs" />
     <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Editor\AnimateCarAlongSplineEditor.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Editor\Tools\SplineDataToolBase.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Editor\Tools\SpeedTiltDropdown.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Editor\Tools\SpeedTiltTool.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Editor\LoftRoadEditor.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Editor\Tools\WidthTool.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Editor\PackageDependencyChecker.cs" />
     <None Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Editor\Unity.Splines.Examples.Editor.asmdef" />
     <Reference Include="UnityEngine">
       <HintPath>D:\Tools\Unity\2021.3.21f1c1\Editor\Data\Managed\UnityEngine\UnityEngine.dll</HintPath>

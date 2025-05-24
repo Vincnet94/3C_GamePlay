@@ -41,23 +41,23 @@
     <ImplicitlyExpandDesignTimeFacades>false</ImplicitlyExpandDesignTimeFacades>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\Paint.cs" />
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\SplineRenderer.cs" />
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\ItemPickup.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\LoftRoadBehaviour.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\DriftSplineData.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\SelectSplinePath.cs" />
     <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\SplineRendererCompute.cs" />
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\AnimateCarAlongSpline.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\Car.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\CameraPathExample.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\Paint.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\ShowNearestPoint.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\ItemPickup.cs" />
     <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\SplineOscillator.cs" />
     <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\SplineCommonAPI.cs" />
     <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\AnimateSplineExtrude.cs" />
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\SelectSplinePath.cs" />
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\NPCSplinePathExample.cs" />
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\LoftRoadBehaviour.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\AnimateCarAlongSpline.cs" />
     <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\HighwayExample.cs" />
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\Car.cs" />
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\ShowNearestPoint.cs" />
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\CameraPathExample.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\NPCSplinePathExample.cs" />
+    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\SplineRenderer.cs" />
     <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\PaintUI.cs" />
-    <Compile Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\DriftSplineData.cs" />
     <None Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Runtime\Unity.Splines.Examples.asmdef" />
     <Reference Include="UnityEngine">
       <HintPath>D:\Tools\Unity\2021.3.21f1c1\Editor\Data\Managed\UnityEngine\UnityEngine.dll</HintPath>
