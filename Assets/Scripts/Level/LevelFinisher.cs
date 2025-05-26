@@ -5,6 +5,11 @@ using UnityEngine.Events;
 
 public class LevelFinisher : Singleton<LevelFinisher>
 {
+    // 退出时发送的事件
+    public UnityEvent OnExit;
+    // 结束时发送的事件
+    public UnityEvent OnFinish;
+    
     public float loadingDelay = 1f;
     // 要退出到哪个场景里面
     public string exitToScene;
@@ -12,11 +17,6 @@ public class LevelFinisher : Singleton<LevelFinisher>
     public bool unlockNextLevel;
     // 这关完了下一关去哪
     public string nextLevelScene;
-    
-    // 退出时发送的事件
-    public UnityEvent OnExit;
-    // 结束时发送的事件
-    public UnityEvent OnFinish;
 
     protected Game m_game => Game.instance;
     protected LevelScore m_score => LevelScore.instance;
@@ -39,13 +39,6 @@ public class LevelFinisher : Singleton<LevelFinisher>
         // 加载要去的场景
         m_loader.Load(exitToScene);
         OnExit?.Invoke();
-    }
-    public virtual void Exit()
-    {
-        // 首先退出的话场景里面一切东西都没用了，所以直接把所有的携程停了
-        StopAllCoroutines();
-        // 启动退出的携程
-        StartCoroutine(ExitRoutine());
     }
     
     protected virtual IEnumerator FinishRoutine()
@@ -74,6 +67,14 @@ public class LevelFinisher : Singleton<LevelFinisher>
         OnFinish?.Invoke();
     }
 
+    public virtual void Exit()
+    {
+        // 首先退出的话场景里面一切东西都没用了，所以直接把所有的携程停了
+        StopAllCoroutines();
+        // 启动退出的携程
+        StartCoroutine(ExitRoutine());
+    }
+    
     public virtual void Finish()
     {
         // 同样的，结束了就停掉所有的携程，开始结算

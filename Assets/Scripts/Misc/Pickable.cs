@@ -34,27 +34,7 @@ public class Pickable : MonoBehaviour, IEntityContact
     public UnityEvent OnPicked;
     public UnityEvent OnRespawn; // 这个事件应该在Respawn函数里面invoke一下，不过目前课里面没写，我也就不写了，因为之后做会重生的箱子的时候肯定还会用到
     public UnityEvent OnReleased;
-
-    protected void Start()
-    {
-        m_collider = GetComponent<Collider>();
-        m_rigidbody = GetComponent<Rigidbody>();
-
-        m_initialPosition = transform.localPosition;
-        m_initialRotation = transform.localRotation;
-        m_initialParent = transform.parent;
-    }
     
-    // 在与实体接触时
-    public void OnEntityContact(Entity entity)
-    {
-        // 这里实现的就是用箱子砸怪物，如果：能用这个东西砸怪物 且 接触的实体是怪物 且 箱子的速度足够快以伤害怪物
-        if (attackEnemies && entity is Enemy && m_rigidbody.velocity.magnitude > minDamageSpeed)
-        {
-            // 那就伤害
-            entity.ApplyDamage(damage, transform.position);
-        }
-    }
 
     public virtual void Respawn()
     {
@@ -64,16 +44,6 @@ public class Pickable : MonoBehaviour, IEntityContact
         transform.SetPositionAndRotation(m_initialPosition, m_initialRotation);
         // 既然都重生了，箱子的刚体就恢复，也不是trigger了，也没被拿起
         m_rigidbody.isKinematic = m_collider.isTrigger = beingHold = false;
-    }
-    
-    // 这是干啥的？就是说有的箱子它碰到地刺啥的要消失，然后重新生成到原来的位置，你要是玩过传送门就有这个想法了，不小心把箱子弄掉坑里了会重新给你一个箱子
-    protected virtual void EvaluateHazardRespawn(Collider other)
-    {
-        // 箱子能自动重生 且 箱子碰到陷阱会重生 且 碰到的东西是陷阱
-        if (autoRespawn && respawnOnHitHazard && other.CompareTag(GameTags.Hazard))
-        {
-            Respawn();
-        }
     }
     
     public virtual void Pick(Transform slot)
@@ -115,9 +85,38 @@ public class Pickable : MonoBehaviour, IEntityContact
             m_rigidbody.velocity = direction * force;
             OnReleased?.Invoke();
         }
-    } 
+    }
     
-    // 下面这两个函数，都是在碰撞时候触发的。
+    // 这是干啥的？就是说有的箱子它碰到地刺啥的要消失，然后重新生成到原来的位置，你要是玩过传送门就有这个想法了，不小心把箱子弄掉坑里了会重新给你一个箱子
+    protected virtual void EvaluateHazardRespawn(Collider other)
+    {
+        // 箱子能自动重生 且 箱子碰到陷阱会重生 且 碰到的东西是陷阱
+        if (autoRespawn && respawnOnHitHazard && other.CompareTag(GameTags.Hazard))
+        {
+            Respawn();
+        }
+    }
+    
+    // 在与实体接触时
+    public void OnEntityContact(Entity entity)
+    {
+        // 这里实现的就是用箱子砸怪物，如果：能用这个东西砸怪物 且 接触的实体是怪物 且 箱子的速度足够快以伤害怪物
+        if (attackEnemies && entity is Enemy && m_rigidbody.velocity.magnitude > minDamageSpeed)
+        {
+            // 那就伤害
+            entity.ApplyDamage(damage, transform.position);
+        }
+    }
+    
+    protected void Start()
+    {
+        m_collider = GetComponent<Collider>();
+        m_rigidbody = GetComponent<Rigidbody>();
+
+        m_initialPosition = transform.localPosition;
+        m_initialRotation = transform.localRotation;
+        m_initialParent = transform.parent;
+    }
     
     // 由于我们想做的这个箱子挂了刚体，这两种检测碰撞的函数都是有可能被触发的。
     // 如果箱子和勾了Trigger的碰撞体碰撞了

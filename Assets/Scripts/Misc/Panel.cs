@@ -9,19 +9,67 @@ public class Panel : MonoBehaviour, IEntityContact
     public bool requirePlayer;
     public bool requireStomp;
     
-    protected Collider m_collider;
-    protected Collider m_entityActivator;
-    protected Collider m_otherActivator;
-    protected AudioSource m_audio;
-    
     public AudioClip activateClip;
     public AudioClip deActivateClip;
 
     public UnityEvent OnActivate;
     public UnityEvent OnDeActivate;
     
+    protected Collider m_collider;
+    protected Collider m_entityActivator;
+    protected Collider m_otherActivator;
+    protected AudioSource m_audio;
+    
     public bool activated { get; protected set; }
 
+    public virtual void Activate()
+    {
+        // 如果没激活
+        if (!activated)
+        {
+            // 激活音效存在时就播放激活音效
+            if (activateClip)
+            {
+                m_audio.PlayOneShot(activateClip);
+            }
+            // 激活并发送事件
+            activated = true;
+            OnActivate?.Invoke();
+        }
+    }
+    
+    public virtual void DeActivate()
+    {
+        if (activated)
+        {
+            if (deActivateClip)
+            {
+                m_audio.PlayOneShot(deActivateClip);
+            }
+
+            activated = false;
+            OnDeActivate?.Invoke();
+        }
+    }
+    
+    // 当实体与本物体发生接触的时候，这是实现接口的函数
+    public void OnEntityContact(Entity entity)
+    {
+        // 如果这个实体的垂直速度小于 0 并且 踩到本物体上面了
+        if (entity.velocity.y <= 0 && entity.IsPointUnderStep(m_collider.bounds.max))
+        {
+            // 如果 （不要求Player触发 或者 实体是玩家时）且（不要求重击此物体 或 玩家实体当前状态是 重击状态）
+            // 简单来说就是可以被满足条件的实体触发
+            if ((!requirePlayer || entity is Player) && 
+                (!requireStomp || (entity as Player).states.IsCurrentOfType(typeof(StompPlayerState))))
+            {
+                // 那么拿到实体的collider
+                // controller是角色控制器，继承Collider类，所以能用父类容器装
+                m_entityActivator = entity.controller;
+            }
+        }
+    }
+    
     protected virtual void Start()
     {
         // 首先，这个挂载了此脚本的物体标签得是Panel
@@ -68,52 +116,6 @@ public class Panel : MonoBehaviour, IEntityContact
                     // 就不激活了
                     DeActivate();
                 }
-            }
-        }
-    }
-    public virtual void Activate()
-    {
-        // 如果没激活
-        if (!activated)
-        {
-            // 激活音效存在时就播放激活音效
-            if (activateClip)
-            {
-                m_audio.PlayOneShot(activateClip);
-            }
-            // 激活并发送事件
-            activated = true;
-            OnActivate?.Invoke();
-        }
-    }
-    public virtual void DeActivate()
-    {
-        if (activated)
-        {
-            if (deActivateClip)
-            {
-                m_audio.PlayOneShot(deActivateClip);
-            }
-
-            activated = false;
-            OnDeActivate?.Invoke();
-        }
-    }
-    
-    // 当实体与本物体发生接触的时候，这是实现接口的函数
-    public void OnEntityContact(Entity entity)
-    {
-        // 如果这个实体的垂直速度小于 0 并且 踩到本物体上面了
-        if (entity.velocity.y <= 0 && entity.IsPointUnderStep(m_collider.bounds.max))
-        {
-            // 如果 （不要求Player触发 或者 实体是玩家时）且（不要求重击此物体 或 玩家实体当前状态是 重击状态）
-            // 简单来说就是可以被满足条件的实体触发
-            if ((!requirePlayer || entity is Player) && 
-                (!requireStomp || (entity as Player).states.IsCurrentOfType(typeof(StompPlayerState))))
-            {
-                // 那么拿到实体的collider
-                // controller是角色控制器，继承Collider类，所以能用父类容器装
-                m_entityActivator = entity.controller;
             }
         }
     }

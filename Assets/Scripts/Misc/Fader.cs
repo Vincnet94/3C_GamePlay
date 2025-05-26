@@ -8,6 +8,7 @@ public class Fader : Singleton<Fader>
 {
     // 渐变的速度
     public float speed = 1f;
+    
     // 渐变控制的图片
     protected Image m_image;
     

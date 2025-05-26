@@ -14,22 +14,28 @@ public class GameLoader : Singleton<GameLoader>
     // 既然要加载场景，中间肯定要播放一些动画，我们在下面实现它
     public UIAnimator loadingScreen;
     
-    // 是否在加载了
-    public bool isLoading { get; protected set; }
-    // 加载进度
-    public float loadingProgress { get; protected set; }
-
     [Header("Minimum Time")] 
     public float startDelay = 1f;   // 开始加载的等待时间
     public float finishDelay = 1f;  // 结束加载的等待时间
     
+    // 是否在加载了
+    public bool isLoading { get; protected set; }
+    // 加载进度
+    public float loadingProgress { get; protected set; }
     public string currentScene => SceneManager.GetActiveScene().name;
+    
+    public virtual void Reload()
+    {
+        // 重新载入本关就行了
+        StartCoroutine(LoadRoutine(currentScene));
+    }
     
     public virtual void Load(string scene)
     {
         // 这里使用携程来异步加载场景，减少卡顿
         StartCoroutine(LoadRoutine(scene));
     }
+    
     protected virtual IEnumerator LoadRoutine(string scene)
     {
         // 发送开始加载的时间
@@ -65,11 +71,5 @@ public class GameLoader : Singleton<GameLoader>
         isLoading = false;
         loadingScreen.Hide();
         OnLoadFinish?.Invoke();
-    }
-    
-    public virtual void Reload()
-    {
-        // 重新载入本关就行了
-        StartCoroutine(LoadRoutine(currentScene));
     }
 }

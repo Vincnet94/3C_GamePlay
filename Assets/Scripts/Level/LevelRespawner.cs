@@ -5,32 +5,24 @@ using UnityEngine.Events;
 
 public class LevelRespawner : Singleton<LevelRespawner>
 {
+    public UnityEvent OnGameOver;
+    public UnityEvent OnRespawn;
+    
     // 还记得我们之前在 _GAME_ 里弄的那个黑色屏幕的UI 叫 Fade 吗，这里的时间就是控制它动画的时间的
     public float respawnFadeOutDelay = 1f;
     public float respawnFadeInDelay = 0.5f;
     public float gameOverFadeOutDelay = 5f;
     public float restartFadeOutDelay = 0.5f;
+    
     // 相机列表
     protected List<PlayerCamera> m_cameras;
+    
     // 一堆单例
     protected Level m_level => Level.instance;
     protected LevelPauser m_pauser => LevelPauser.instance;
     protected Game m_game => Game.instance;
     protected LevelScore m_score => LevelScore.instance;
     protected Fader m_fader => Fader.instance;   // Fader就是控制那个黑色屏幕的显隐的脚本，死了或者复活的时候要黑屏
-
-    public UnityEvent OnGameOver;
-    public UnityEvent OnRespawn;
-    
-    // 死了肯定得重置相机
-    protected virtual void ResetCameras()
-    {
-        foreach (var camera in m_cameras)
-        {
-            // 这个函数早就写好了，直接调用就行了
-            camera.ResetCamera();
-        }
-    }
     
     protected virtual IEnumerator GameOverRoutine()
     {
@@ -89,15 +81,6 @@ public class LevelRespawner : Singleton<LevelRespawner>
         m_fader.FadeOut(() => StartCoroutine(RespawnRoutine(consumeRetries)));
     }
     
-    // 死亡事件发送后执行它
-    public virtual void Respawn(bool consumeRetries)
-    {
-        // 既然都死了，那就得复活，先把所有携程停了，重新来过
-        StopAllCoroutines();
-        // 新开一个携程，去执行复活逻辑
-        StartCoroutine(Routine(consumeRetries));
-    }
-    
     protected virtual IEnumerator RestartRoutine()
     {
         m_pauser.Pause(false);
@@ -107,12 +90,30 @@ public class LevelRespawner : Singleton<LevelRespawner>
         GameLoader.instance.Reload();
     }
     
+    // 死了肯定得重置相机
+    protected virtual void ResetCameras()
+    {
+        foreach (var camera in m_cameras)
+        {
+            // 这个函数早就写好了，直接调用就行了
+            camera.ResetCamera();
+        }
+    }
+    
     public virtual void Restart()
     {
         StopAllCoroutines();
         StartCoroutine(RestartRoutine());
     }
-
+    
+    // 死亡事件发送后执行它
+    public virtual void Respawn(bool consumeRetries)
+    {
+        // 既然都死了，那就得复活，先把所有携程停了，重新来过
+        StopAllCoroutines();
+        // 新开一个携程，去执行复活逻辑
+        StartCoroutine(Routine(consumeRetries));
+    }
     
     // 开始时，我们获取到所有的PlayerCamera
     protected void Start()

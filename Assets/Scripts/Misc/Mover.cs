@@ -8,6 +8,7 @@ public class Mover : MonoBehaviour
     public Vector3 offset;                  // 移动的距离
     public float duration;                  // 移动的时间
     public float resetDuration;             // 恢复的时间
+  
     protected Vector3 m_initialPosition;    // 初始的位置
 
     protected virtual IEnumerator ApplyOffsetRoutine(Vector3 from, Vector3 to, float duration)

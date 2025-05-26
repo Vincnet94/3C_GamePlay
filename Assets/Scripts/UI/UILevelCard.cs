@@ -13,10 +13,10 @@ public class UILevelCard : MonoBehaviour
     public Text time;
     public Image Image;
     public Image[] starsImages;
-    public string scene { get; set; }
     
-    // 是否被锁住
-    protected bool m_locked;
+    protected bool m_locked;    // 是否被锁住
+    
+    public string scene { get; set; }
     public bool locked
     {
         get { return m_locked; }
@@ -53,7 +53,7 @@ public class UILevelCard : MonoBehaviour
         }
     }
     
-    protected void Start()
+    protected virtual void Start()
     {
         // 给按钮加监听函数
         play.onClick.AddListener(Play);

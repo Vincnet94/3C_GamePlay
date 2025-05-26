@@ -30,6 +30,7 @@ public class EntityHitbox : MonoBehaviour
             m_entity = GetComponentInParent<Entity>();
         }
     }
+    
     protected virtual void InitializeCollider()
     {
         // 拿到碰撞盒
@@ -37,12 +38,12 @@ public class EntityHitbox : MonoBehaviour
         m_collider.isTrigger = true;
     }
     
-
     protected virtual void HandleEntityAttack(Entity target)
     {
         // 攻击就应用伤害
         target.ApplyDamage(damage, transform.position);
     }
+    
     protected virtual void HandleRebound()
     {
         // 如果能反弹
@@ -55,6 +56,7 @@ public class EntityHitbox : MonoBehaviour
             m_entity.verticalVelocity = Vector3.up * force;
         }
     }
+    
     protected virtual void HandlePushBack()
     {
         // 如果能推开
@@ -66,6 +68,7 @@ public class EntityHitbox : MonoBehaviour
             m_entity.lateralVelocity = -transform.forward * force;
         }
     }
+    
     protected virtual void HandleBreakableObject(Breakable breakable)
     {
         // 如果能打破物品
@@ -75,6 +78,7 @@ public class EntityHitbox : MonoBehaviour
             breakable.Break();
         }
     }
+    
     protected virtual void HandleCollision(Collider other)
     {
         // 如果这个打到的实体不是自身

@@ -27,6 +27,7 @@ public class WaypointEnemyState : EnemyState
         var distance = head.magnitude;
         // 前进方向的单位向量
         var direction = head / distance;
+        
         // 如果 到了路径点了
         if (distance <= entity.stats.current.waypointMinDistance)
         {
@@ -38,6 +39,7 @@ public class WaypointEnemyState : EnemyState
         {
             // 朝路径点前进
             entity.Accelerate(direction, entity.stats.current.waypointAcceleration, entity.stats.current.waypointTopSpeed);
+            
             // 如果没有朝向路径点，就改变怪物朝向
             if (entity.stats.current.faceWayPoint)
             {

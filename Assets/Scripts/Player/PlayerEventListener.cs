@@ -17,16 +17,20 @@ public class PlayerEventListener : MonoBehaviour
 
     protected virtual void InitializeCallbacks()
     {
+        // 这里看起来像是冗余，套了两层，实际上() => events.OnJump.Invoke()，是执行上层对象检视面板绑定的事件
+        // 如：Heavy Stomp Hitbox 中 踩踏事件
+        player.playerEvents.OnStompFalling.AddListener(() => events.OnStompFalling.Invoke());
+        player.playerEvents.OnStompEnding.AddListener(() => events.OnStompEnding.Invoke());
+        
+        // 剩下这些没实现
         player.playerEvents.OnJump.AddListener(() => events.OnJump.Invoke());
-        player.playerEvents.OnHurt.AddListener(() => events.OnHurt.Invoke());
+        player.playerEvents. OnHurt.AddListener(() => events.OnHurt.Invoke());
         player.playerEvents.OnDie.AddListener(() => events.OnDie.Invoke());
         player.playerEvents.OnSpin.AddListener(() => events.OnSpin.Invoke());
         player.playerEvents.OnPickUp.AddListener(() => events.OnPickUp.Invoke());
         player.playerEvents.OnThrow.AddListener(() => events.OnThrow.Invoke());
         player.playerEvents.OnStompStarted.AddListener(() => events.OnStompStarted.Invoke());
-        player.playerEvents.OnStompFalling.AddListener(() => events.OnStompFalling.Invoke());
         player.playerEvents.OnStompLanding.AddListener(() => events.OnStompLanding.Invoke());
-        player.playerEvents.OnStompEnding.AddListener(() => events.OnStompEnding.Invoke());
         player.playerEvents.OnLedgeGrabbed.AddListener(() => events.OnLedgeGrabbed.Invoke());
         player.playerEvents.OnLedgeClimbing.AddListener(() => events.OnLedgeClimbing.Invoke());
         player.playerEvents.OnAirDive.AddListener(() => events.OnAirDive.Invoke());

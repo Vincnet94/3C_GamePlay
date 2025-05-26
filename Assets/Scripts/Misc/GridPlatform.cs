@@ -9,6 +9,13 @@ public class GridPlatform : MonoBehaviour
     
     protected bool m_clockwise = true;   // 正面朝上还是反面朝上
     
+    // 我们要实现这个旋转过去的这个动画，就得用携程，不然会卡住
+    public virtual void Move()
+    {
+        StopAllCoroutines();
+        StartCoroutine(MoveRoutine());
+    }
+    
     protected IEnumerator MoveRoutine()
     {
         var elapsedTime = 0f;
@@ -23,14 +30,9 @@ public class GridPlatform : MonoBehaviour
             platform.localRotation = Quaternion.Lerp(rotationFrom, rotationTo, elapsedTime / rotationDuration);
             yield return null;
         }
+        
         // 注意别写错了
         platform.localRotation = rotationTo;
-    }
-    // 我们要实现这个旋转过去的这个动画，就得用携程，不然会卡住
-    public virtual void Move()
-    {
-        StopAllCoroutines();
-        StartCoroutine(MoveRoutine());
     }
     
     protected void Start()

@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class Enemy : Entity<Enemy>
 {
+    public EnemyEvents enemyEvents;
+    
     protected Collider[] m_sightOverlaps = new Collider[1024];  // 敌人看见的物体
     protected Collider[] m_currentAttackOverlaps = new Collider[1024];   // 敌人能攻击到的物体
 
@@ -12,13 +14,25 @@ public class Enemy : Entity<Enemy>
     public EnemyStatsManager stats { get; protected set; }
     public WaypointManager waypoints { get; protected set; }
     
-    public EnemyEvents enemyEvents;
-    
-    protected virtual void InitializeWaypointManager() => waypoints = GetComponent<WaypointManager>();
-    protected virtual void InitializeStatsManager() => stats = GetComponent<EnemyStatsManager>();
-    protected virtual void InitializeHealth() => health = GetComponent<Health>();
-    protected virtual void InitializeTag() => tag = GameTags.Enemy;
 
+    public override void ApplyDamage(int amount, Vector3 origin)
+    {
+        // 如果血没空 且 不在无敌时间
+        if (!health.isEmpty && !health.recovering)
+        {
+            // 受到伤害
+            health.Damage(amount);
+            enemyEvents.OnDamage?.Invoke();
+
+            // 血空了就死掉
+            if (health.isEmpty)
+            {
+                controller.enabled = false;
+                enemyEvents.OnDie?.Invoke();
+            }
+        }
+    }
+    
     public virtual void Accelerate(Vector3 direction, float acceleration, float topSpeed) => Accelerate(direction, stats.current.turningDrag, acceleration, topSpeed);
     public virtual void Decelerate() => Decelerate(stats.current.deceleration);
     public virtual void Friction() => Decelerate(stats.current.friction);
@@ -26,6 +40,11 @@ public class Enemy : Entity<Enemy>
     public virtual void SnapToGround() => SnapToGround(stats.current.snapForce);
     public virtual void FaceDirectionSmooth(Vector3 direction) => FaceDirection(direction, stats.current.rotationSpeed);
 
+    
+    protected virtual void InitializeWaypointManager() => waypoints = GetComponent<WaypointManager>();
+    protected virtual void InitializeStatsManager() => stats = GetComponent<EnemyStatsManager>();
+    protected virtual void InitializeHealth() => health = GetComponent<Health>();
+    protected virtual void InitializeTag() => tag = GameTags.Enemy;
     
     // 在Update时，敌人要不断地去搜索player是否进入锁定范围
     protected virtual void HandleSight()
@@ -35,6 +54,7 @@ public class Enemy : Entity<Enemy>
         {
             // 用球形射线判断 以自己为中心半径为spotRange的范围内的所有碰撞体
             var overlaps = Physics.OverlapSphereNonAlloc(position, stats.current.spotRange, m_sightOverlaps);
+            
             for (int i = 0; i < overlaps; i++)
             {
                 // 如果发现Player
@@ -54,6 +74,7 @@ public class Enemy : Entity<Enemy>
         {
             // 判断player和自己的距离
             var distance = Vector3.Distance(position, player.position);
+            
             // 如果player死了或者距离太远了
             if (player.health.current == 0 || distance > stats.current.viewRange)
             {
@@ -72,6 +93,7 @@ public class Enemy : Entity<Enemy>
         {
             // 计算能接触到怪物的所有碰撞体
             var overlaps = OverlapEntity(m_currentAttackOverlaps, stats.current.contactOffset);
+            
             for (int i = 0; i < overlaps; i++)
             {
                 // 如果里面有player
@@ -79,6 +101,7 @@ public class Enemy : Entity<Enemy>
                 {
                     // 计算 偏移量，怪物头顶减去 设定好的偏移量
                     var stepping = controller.bounds.max + Vector3.down * stats.current.contactSteppingTolerance;
+                    
                     // player在怪物头顶的时候能给怪物造成伤害，所以要判断player是不是在怪物上方
                     if (!player.IsPointUnderStep(stepping)) // 如果不在怪物上方
                     {
@@ -88,6 +111,7 @@ public class Enemy : Entity<Enemy>
                             // 施加推力给怪物
                             lateralVelocity = -transform.forward * stats.current.contactPushBackForce;
                         }
+                        
                         // 玩家受击
                         player.ApplyDamage(stats.current.contactDamage, transform.position);
                         enemyEvents.OnPlayerContact?.Invoke();
@@ -96,24 +120,7 @@ public class Enemy : Entity<Enemy>
             }
         }
     }
-
-    public override void ApplyDamage(int amount, Vector3 origin)
-    {
-        // 如果血没空 且 不在无敌时间
-        if (!health.isEmpty && !health.recovering)
-        {
-            // 受到伤害
-            health.Damage(amount);
-            enemyEvents.OnDamage?.Invoke();
-
-            // 血空了就死掉
-            if (health.isEmpty)
-            {
-                controller.enabled = false;
-                enemyEvents.OnDie?.Invoke();
-            }
-        }
-    }
+    
     
     protected override void Awake()
     {

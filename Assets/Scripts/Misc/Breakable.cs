@@ -11,11 +11,11 @@ public class Breakable : MonoBehaviour
     public GameObject display;
     public AudioClip breakClip;
     
+    public UnityEvent OnBreak;
+    
     protected Collider m_collider;
     protected AudioSource m_audioSource;
     protected Rigidbody m_rigidbody;
-
-    public UnityEvent OnBreak;
     
     public bool broken { get; protected set; }
     

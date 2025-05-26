@@ -9,6 +9,7 @@ public class CrouchPlayerState : PlayerState
     {
         entity.ResizeCollider(entity.stats.current.crouchHeight);
     }
+    
     // 退出的时候要恢复
     protected override void OnExit(Player entity)
     {

@@ -6,9 +6,6 @@ using UnityEngine;
 
 public class GameSaver : Singleton<GameSaver>
 {
-    // 一共能有几个存档，我们设置为5个
-    protected static readonly int TotalSlots = 5;
-    
     // 存档序列化的模式是什么
     public enum Mode
     {
@@ -17,12 +14,11 @@ public class GameSaver : Singleton<GameSaver>
         PlayerPrefs 
     }
     
-    // 默认存档序列化的模式是二进制模式
-    public Mode mode = Mode.Binary;
-    // 默认的存档名字是save
-    public string fileName = "save";
-    // 默认的存档扩展名是data
-    public string binaryFIleExtension = "data";
+    public Mode mode = Mode.Binary;                 // 默认存档序列化的模式是二进制模式
+    public string fileName = "save";                // 默认的存档名字是save
+    public string binaryFIleExtension = "data";     // 默认的存档扩展名是data
+    
+    protected static readonly int TotalSlots = 5;   // 一共能有几个存档，我们设置为5个
     
     // 这就是我们在UISaveList里面用到的函数，它返回存档数据
     public virtual GameData[] LoadList()
@@ -60,6 +56,21 @@ public class GameSaver : Singleton<GameSaver>
         }
     }
     
+    public virtual void Delete(int index)
+    {
+        switch (mode)
+        {
+            default:
+            case Mode.Binary:
+            case Mode.JSON:
+                DeleteFile(index);
+                break;
+            case Mode.PlayerPrefs:
+                DeletePlayerPrefs(index);
+                break;
+        }
+    }
+    
     // 对应的要有保存
     public virtual void Save(GameData data, int index)
     {
@@ -76,15 +87,6 @@ public class GameSaver : Singleton<GameSaver>
                 SavePlayerPrefs(data, index);
                 break;
         }
-    }
-
-    // 我们读取存档的时候需要获取存档的路径，才能打开对应的文件
-    protected virtual string GetFilePath(int index)
-    {
-        // 如果是json模式，那存档就是json文件，扩展名就是json，否则就按我们默认的来
-        var extension = mode == Mode.JSON ? "Json" : binaryFIleExtension;
-        // 返回存档路径
-        return Application.persistentDataPath + $"/{fileName}_{index}.{extension}";
     }
     
     // 二进制读取
@@ -137,6 +139,7 @@ public class GameSaver : Singleton<GameSaver>
         File.WriteAllText(path, json);
     }
     
+    
     protected virtual GameData LoadPlayerPrefs(int index)
     {
         // PlayerPrefs是Unity提供的存档类型，它是以map的形式保存的，但本质上还是json
@@ -158,6 +161,35 @@ public class GameSaver : Singleton<GameSaver>
         // 要注意的是，使用PlayerPrefs存数据时，只有在游戏关闭的时候才会存到硬盘上。
         // 如果游戏崩溃，那么数据就会丢失，所以要主动的让它进行储存。
         PlayerPrefs.Save();
+    }
+    
+    protected virtual void DeleteFile(int index)
+    {
+        var path = GetFilePath(index);
+
+        if (File.Exists(path))
+        {
+            File.Delete(path);
+        }
+    }
+    
+    protected virtual void DeletePlayerPrefs(int index)
+    {
+        var key = index.ToString();
+
+        if (PlayerPrefs.HasKey(key))
+        {
+            PlayerPrefs.DeleteKey(key);
+        }
+    }
+    
+    // 我们读取存档的时候需要获取存档的路径，才能打开对应的文件
+    protected virtual string GetFilePath(int index)
+    {
+        // 如果是json模式，那存档就是json文件，扩展名就是json，否则就按我们默认的来
+        var extension = mode == Mode.JSON ? "Json" : binaryFIleExtension;
+        // 返回存档路径
+        return Application.persistentDataPath + $"/{fileName}_{index}.{extension}";
     }
 }
 

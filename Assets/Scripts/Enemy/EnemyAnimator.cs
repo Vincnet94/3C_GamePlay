@@ -6,6 +6,8 @@ using UnityEngine;
 [RequireComponent(typeof(Enemy))]
 public class EnemyAnimator : MonoBehaviour
 {
+    public Animator animator;
+    
     [Header("Parameters Names")] 
     public string stateName = "State";
     public string lastStateName = "Last State";
@@ -22,8 +24,6 @@ public class EnemyAnimator : MonoBehaviour
     protected int m_healthHash;
     protected int m_isGroundedHash;
     protected int m_onStateChangeHash;
-
-    public Animator animator;
     
     protected Enemy m_enemy;
     
@@ -52,6 +52,7 @@ public class EnemyAnimator : MonoBehaviour
         InitializeParametersHash();
         InitializeAnimatorTriggers();
     }
+    
     // 每帧检测怪物的状态变化
     protected void LateUpdate()
     {

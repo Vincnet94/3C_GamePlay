@@ -7,7 +7,6 @@ public class EnemyAudio : MonoBehaviour
     [Header("Effects")] 
     public AudioClip death; // 死亡音效
     
-    
     protected Enemy m_enemy;
     protected AudioSource m_audio;
     
@@ -15,7 +14,7 @@ public class EnemyAudio : MonoBehaviour
     {
         m_enemy = GetComponent<Enemy>();
     }
-
+    
     protected virtual void InitializeAudio()
     {
         // 没有AudioSource就加一个

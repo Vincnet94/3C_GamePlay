@@ -6,6 +6,7 @@ public class PlayerParticles : MonoBehaviour
 {
     public float walkDustMinSpeed = 3.5f;
     public float landingParticleMinSpeed = 5f;
+    
     public ParticleSystem walkDust;
     public ParticleSystem landingDust;
     public ParticleSystem hurtDust;
@@ -28,9 +29,7 @@ public class PlayerParticles : MonoBehaviour
         if (particle.isPlaying)
         {
             // 停止播放有两种模式，清除和不清除
-            var mode = clear
-                ? ParticleSystemStopBehavior.StopEmittingAndClear
-                : ParticleSystemStopBehavior.StopEmitting;
+            var mode = clear ? ParticleSystemStopBehavior.StopEmittingAndClear : ParticleSystemStopBehavior.StopEmitting;
             particle.Stop(true, mode);
         }
     }
@@ -90,6 +89,9 @@ public class PlayerParticles : MonoBehaviour
     
     protected void Start()
     {
+        // 特效只播放一次的，就用事件来播放，
+        // 特效需要循环播放的，就在Update调用
+        
         m_player = GetComponent<Player>();
         m_player.entityEvents.OnGroundEnter.AddListener(HandleLandParticle);
         m_player.playerEvents.OnHurt.AddListener(HandleHurtParticle);

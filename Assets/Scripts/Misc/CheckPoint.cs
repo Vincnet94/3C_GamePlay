@@ -7,6 +7,7 @@ public class CheckPoint : MonoBehaviour
 {
     public Transform respawn;
     public AudioClip clip;
+    
     public UnityEvent OnActivate;
 
     protected Collider m_collider;
@@ -25,7 +26,18 @@ public class CheckPoint : MonoBehaviour
             OnActivate?.Invoke();
         }
     }
+    
+    protected void Awake()
+    {
+        if (!TryGetComponent(out m_audio))
+        {
+            m_audio = gameObject.AddComponent<AudioSource>();
+        }
 
+        m_collider = GetComponent<Collider>();
+        m_collider.isTrigger = true;
+    }
+    
     protected void OnTriggerEnter(Collider other)
     {
         // 如果检查点没激活过，就可以激活
@@ -38,14 +50,4 @@ public class CheckPoint : MonoBehaviour
         }
     }
 
-    protected void Awake()
-    {
-        if (!TryGetComponent(out m_audio))
-        {
-            m_audio = gameObject.AddComponent<AudioSource>();
-        }
-
-        m_collider = GetComponent<Collider>();
-        m_collider.isTrigger = true;
-    }
 }

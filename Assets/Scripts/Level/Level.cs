@@ -6,6 +6,7 @@ public class Level : Singleton<Level>
 {
     // 通过Level来获取player
     protected Player m_player;
+    
     public Player player
     {
         get

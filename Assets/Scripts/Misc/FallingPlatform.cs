@@ -14,44 +14,14 @@ public class FallingPlatform : MonoBehaviour, IEntityContact
     public float shakeSpeed = 45f;
     public float shakeHeight = 0.1f;
     
-    public bool falling { get; protected set; }
-    public bool activated { get; protected set; }
-    
     protected Vector3 m_initialPosition;
     protected Collider m_collider;
     protected Collider[] m_overlaps = new Collider[32];
     
+    public bool falling { get; protected set; }
+    public bool activated { get; protected set; }
     
-    protected void Start()
-    {
-        tag = GameTags.Spring;
-        m_collider = GetComponent<Collider>();
-        // 记录初始位置，掉落平台会掉落下去，然后如果开启了自动恢复，就能够回到原来的地方
-        m_initialPosition = transform.position;
-    }
-
-    protected virtual void Update()
-    {
-        // 如果掉落激活了，那就每帧向下掉落
-        if (falling)
-        {
-            transform.position += fallGravity * Vector3.down * Time.deltaTime;
-        }
-    }
-
-    public void OnEntityContact(Entity entity)
-    {
-        // 与实体接触时，检测是不是player踩在它头上了
-        if (entity.IsPointUnderStep(m_collider.bounds.max) && entity is Player player)
-        {
-            // 如果是，那就激活，要开始掉落了
-            if (!activated)
-            {
-                activated = true;
-                StartCoroutine(Routine());
-            }
-        }
-    }
+    
     // 掉落就开启掉落状态，打开trigger
     public virtual void Fall()
     {
@@ -67,6 +37,20 @@ public class FallingPlatform : MonoBehaviour, IEntityContact
         m_collider.isTrigger = false;
 
         OffsetPlayer();
+    }
+    
+    public void OnEntityContact(Entity entity)
+    {
+        // 与实体接触时，检测是不是player踩在它头上了
+        if (entity.IsPointUnderStep(m_collider.bounds.max) && entity is Player player)
+        {
+            // 如果是，那就激活，要开始掉落了
+            if (!activated)
+            {
+                activated = true;
+                StartCoroutine(Routine());
+            }
+        }
     }
 
     protected virtual void OffsetPlayer()
@@ -123,6 +107,23 @@ public class FallingPlatform : MonoBehaviour, IEntityContact
         {
             yield return new WaitForSeconds(resetDelay);
             Restart();
+        }
+    }
+    
+    protected void Start()
+    {
+        tag = GameTags.Spring;
+        m_collider = GetComponent<Collider>();
+        // 记录初始位置，掉落平台会掉落下去，然后如果开启了自动恢复，就能够回到原来的地方
+        m_initialPosition = transform.position;
+    }
+
+    protected virtual void Update()
+    {
+        // 如果掉落激活了，那就每帧向下掉落
+        if (falling)
+        {
+            transform.position += fallGravity * Vector3.down * Time.deltaTime;
         }
     }
 }

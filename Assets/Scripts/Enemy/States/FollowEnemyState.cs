@@ -21,6 +21,7 @@ public class FollowEnemyState : EnemyState
         // 算出玩家在哪个方向
         var head = entity.player.position - entity.position;
         var direction = new Vector3(head.x, 0, head.z).normalized;
+        
         // 朝着玩家方向前进
         entity.Accelerate(direction, entity.stats.current.followAcceleration, entity.stats.current.followTopSpeed);
         entity.FaceDirectionSmooth(direction);

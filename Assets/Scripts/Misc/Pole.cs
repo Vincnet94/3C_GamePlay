@@ -6,6 +6,7 @@ public class Pole : MonoBehaviour
 {
     // 杆子是个胶囊体碰撞体
     public CapsuleCollider collider { get; protected set; }
+    
     // 杆子的中心点
     public Vector3 center => transform.position;
     
@@ -27,6 +28,7 @@ public class Pole : MonoBehaviour
         distance = target.magnitude; 
         return target / distance;
     }
+    
     // 将数据限制在杆子顶部-offset和杆子底部+offset的范围内
     public Vector3 ClampPointToPoleHeight(Vector3 point, float offset)
     {

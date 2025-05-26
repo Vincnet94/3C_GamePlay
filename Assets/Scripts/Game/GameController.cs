@@ -10,10 +10,6 @@ public class GameController : MonoBehaviour
     protected GameLoader m_loader => GameLoader.instance;
     
     // 在Controller内实现 场景更换 的方法
-    public virtual void LoadScene(string scene)
-    {
-        m_loader.Load(scene);
-    }
-    
+    public virtual void LoadScene(string scene) => m_loader.Load(scene);
     public virtual void AddRetries(int amount) => m_game.retries += amount;
 }

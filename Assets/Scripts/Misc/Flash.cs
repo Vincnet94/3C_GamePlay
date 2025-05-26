@@ -7,6 +7,7 @@ public class Flash : Singleton<Flash>
 {
     public float duration = 0.1f;
     public float fadeDuration = 0.5f;
+    
     protected Image image;
     
     protected void Start()
@@ -24,6 +25,7 @@ public class Flash : Singleton<Flash>
         StopAllCoroutines();
         StartCoroutine(Routine(duration, fadeDuration));
     }
+    
     // 开启携程，达到一个渐变的效果
     protected virtual IEnumerator Routine(float duration, float fadeDuration)
     {

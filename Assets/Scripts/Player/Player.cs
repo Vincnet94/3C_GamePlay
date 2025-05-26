@@ -5,6 +5,7 @@ using UnityEngine;
 public class Player : Entity<Player>
 {
     public PlayerEvents playerEvents;
+    
     public Transform pickSlot;  // 捡起箱子的父节点
     public Transform skin;   // 这就是角色的模型，在攀爬的时候要控制它的偏移
     
@@ -25,13 +26,16 @@ public class Player : Entity<Player>
     public Collider water { get; protected set; }   // 记录一下到底在哪个水里面
     public Pole pole { get; protected set; }
     
-    public int jumpCounter { get; protected set; }  // 这是跳跃计数器
     public bool holding { get; protected set; }     // 这个属性判断人物是不是在举东西
     public bool onWater { get; protected set; }
+    public int jumpCounter { get; protected set; }  // 这是跳跃计数器
     public int airSpinCounter { get; protected set; }    // 在空中时攻击的次数
     public int airDashCounter { get; protected set; }
     public float lastDashTime { get; protected set; }
     public Vector3 lastWallNormal { get; protected set; }   // 上次蹬墙跳的方向
+    
+    public virtual bool isAlive => !health.isEmpty;
+    public virtual bool canStandUp => !SphereCast(Vector3.up, originHeight, out _);     // 这里我没有第二次封装，感觉没什么必要
     
     
     protected virtual void InitializedInputs() => inputs = GetComponent<PlayerInputManager>();
@@ -50,54 +54,7 @@ public class Player : Entity<Player>
         m_skinInitRotation = skin.localRotation;
     }
 
-    protected override void Awake()
-    {
-        base.Awake();
-        InitializedInputs();
-        InitializedStats();
-        InitializeTag();
-        InitializeHealth();
-        InitializeRespawn();
-        
-        entityEvents.OnGroundEnter.AddListener(() =>
-        {
-            ResetJumps();
-            ResetAirSpins();
-            ResetAirDash();
-        });
-        
-        entityEvents.OnRailEnter.AddListener(() =>
-        {
-            ResetJumps();
-            ResetAirSpins();
-            ResetAirDash();
-            StartGrind();
-        });
-    }
-    
-    protected void OnTriggerStay(Collider other)
-    {
-        // 检测到在和Trigger接触时，看看是不是和水解除了
-        if (other.CompareTag(GameTags.VolumeWater))
-        {
-            // 如果是和水接触且不在水里，且水已经包含玩家的位置了
-            if (!onWater && other.bounds.Contains(unsizedPosition))
-            {
-                // 进入水里
-                EnterWater(other);
-            }
-            else if (onWater) // 否则不在水里的时候
-            {
-                // 设定一个脱离的坐标
-                var exitPoint = position + Vector3.down * k_waterExitOffset;
-                // 不包含这个偏移坐标，就退出水里
-                if (!other.bounds.Contains(exitPoint))
-                {
-                    ExitWater();
-                }
-            }
-        }
-    }
+   
     
     public virtual void WaterAcceleration(Vector3 direction)
     {
@@ -131,10 +88,6 @@ public class Player : Entity<Player>
             onWater = false;
         }
     }
-
-    
-    public virtual void ResetAirSpins() => airSpinCounter = 0;
-    
     
     public virtual void Accelerate(Vector3 direction)
     {
@@ -159,6 +112,14 @@ public class Player : Entity<Player>
         }
     }
     
+    // 有时候切换了状态，还是需要向前挪动一些距离的
+    public virtual void AccelerateToInputDirection()
+    {
+        // 以摄像机方向为准，向前挪动一些距离（1长度）
+        var inputDirection = inputs.GetMovementCameraDirection();
+        Accelerate(inputDirection);
+    }
+    
     public virtual void FaceDirectionSmooth(Vector3 direction)
     { 
         // 要注意这个direction实际上是lateralVelocity
@@ -174,7 +135,10 @@ public class Player : Entity<Player>
     
     public virtual void Friction()
     {
-        Decelerate(stats.current.friction);
+        if (OnSlopingGround())
+            Decelerate(stats.current.slopeFriction);
+        else
+            Decelerate(stats.current.friction);
     }
     
     public virtual void SnapToGround()
@@ -215,29 +179,6 @@ public class Player : Entity<Player>
         }
     }
     
-    protected override bool EvaluateLanding(RaycastHit hit)
-    {
-        return base.EvaluateLanding(hit) && !hit.collider.CompareTag(GameTags.Spring); 
-    }
-    
-    protected override void HandleSlopeLimit(RaycastHit hit)
-    {
-        if (onWater) return;
-    
-        var slopeDirection = Vector3.Cross(hit.normal, Vector3.Cross(hit.normal, Vector3.up));
-        slopeDirection = slopeDirection.normalized;
-        controller.Move(slopeDirection * stats.current.slideForce * Time.deltaTime);
-    }
-
-    protected override void HandleHighLedge(RaycastHit hit)
-    {
-        if (onWater) return;
-    
-        var edgeNormal = hit.point - position;
-        var edgePushDirection = Vector3.Cross(edgeNormal, Vector3.Cross(edgeNormal, Vector3.up));
-        controller.Move(edgePushDirection * stats.current.gravity * Time.deltaTime);
-    }
-    
     public virtual void Jump()
     {
         // 能不能二级跳（多级跳），首先判断跳跃计数器是不是大于0，并且 跳跃次数要小于设定的最多跳跃次数
@@ -264,6 +205,7 @@ public class Player : Entity<Player>
             verticalVelocity = Vector3.up * stats.current.minJumpHeight;
         }
     }
+    
     // 该怎么让人物跳呢？
     public virtual void Jump(float height)
     {
@@ -274,10 +216,22 @@ public class Player : Entity<Player>
         
         // 切换到掉落状态，因为你已经要跳起来了
         states.Change<FallPlayerState>();
-        
         // 发送跳跃事件
         playerEvents.OnJump?.Invoke();
     }
+    
+    public virtual void DirectionalJump(Vector3 direction, float height, float distance)
+    {
+        // 蹬墙跳了，次数+1
+        jumpCounter++;
+        // 垂直速度增加
+        verticalVelocity = Vector3.up * height;
+        // 水平速度按照方向增加
+        lateralVelocity = direction * distance;
+        
+        playerEvents.OnJump?.Invoke();
+    }
+
 
     public virtual void Spin()
     {
@@ -291,19 +245,11 @@ public class Player : Entity<Player>
             {
                 airSpinCounter++;
             }
+            
             // 切换到攻击状态
             states.Change<SpinPlayerState>();
-            
             playerEvents.OnSpin?.Invoke();
         }
-    }
-    
-    // 有时候切换了状态，还是需要向前挪动一些距离的
-    public virtual void AccelerateToInputDirection()
-    {
-        // 以摄像机方向为准，向前挪动一些距离（1长度）
-        var inputDirection = inputs.GetMovementCameraDirection();
-        Accelerate(inputDirection);
     }
     
     // 在顶到物体的时候，仅仅把速度设置为0就足够了吗？有没有可能这个被顶的物体也得运动呢  (反向推力)
@@ -317,6 +263,58 @@ public class Player : Entity<Player>
             var force = lateralVelocity * stats.current.pushForce;
             // 给被顶的物体增加速度，越重加的速度越少（越难被推动）
             otherRigidbody.velocity += force / otherRigidbody.mass * Time.deltaTime;
+        }
+    }
+    
+    public virtual void PickAndThrow()
+    {
+        // 如果 能捡起东西 且 检测到按下拾取键
+        if (stats.current.canPickUp && inputs.GetPickAndDropDown())
+        {
+            // 如果没有捡起东西
+            if (!holding)
+            {
+                // 检测自己前方拾取距离内是否有东西
+                if (CapsuleCast(transform.forward, stats.current.pickDistance, out var hit))
+                {
+                    // 如果有东西看看是否是可以捡起的东西
+                    if (hit.transform.TryGetComponent(out Pickable pickable))
+                    {
+                        // 如果是就捡起
+                        PickUp(pickable);
+                    }
+                }
+            }
+            else // 如果捡起了东西就丢掉
+            {
+                Throw();
+            }
+        }
+    }
+    
+    public virtual void PickUp(Pickable pickable)
+    {
+        // 如果没有在捡起东西 且 （在地面上 或 可以在空中捡起东西）
+        if (!holding && (isGrounded || stats.current.canPickUpAir))
+        {
+            // 捡起
+            holding = true;
+            this.pickable = pickable;
+            // 调用物品的被捡起函数
+            pickable.Pick(pickSlot);
+            // 捡起的东西要重新生成时，需要给它加一个监听函数
+            pickable.OnRespawn.AddListener(RemovePickable);
+            playerEvents.OnPickUp?.Invoke();
+        }
+    }
+    
+    public virtual void RemovePickable()
+    {
+        // 如果在捡起的状态下箱子重新生成了，所以就要把手里的东西置空
+        if (holding)
+        {
+            pickable = null;
+            holding = false;
         }
     }
     
@@ -398,56 +396,6 @@ public class Player : Entity<Player>
         }
     }
 
-    public virtual void PickAndThrow()
-    {
-        // 如果 能捡起东西 且 检测到按下拾取键
-        if (stats.current.canPickUp && inputs.GetPickAndDropDown())
-        {
-            // 如果没有捡起东西
-            if (!holding)
-            {
-                // 检测自己前方拾取距离内是否有东西
-                if (CapsuleCast(transform.forward, stats.current.pickDistance, out var hit))
-                {
-                    // 如果有东西看看是否是可以捡起的东西
-                    if (hit.transform.TryGetComponent(out Pickable pickable))
-                    {
-                        // 如果是就捡起
-                        PickUp(pickable);
-                    }
-                }
-            }
-            else // 如果捡起了东西就丢掉
-            {
-                Throw();
-            }
-        }
-    }
-    public virtual void PickUp(Pickable pickable)
-    {
-        // 如果没有在捡起东西 且 （在地面上 或 可以在空中捡起东西）
-        if (!holding && (isGrounded || stats.current.canPickUpAir))
-        {
-            // 捡起
-            holding = true;
-            this.pickable = pickable;
-            // 调用物品的被捡起函数
-            pickable.Pick(pickSlot);
-            // 捡起的东西要重新生成时，需要给它加一个监听函数
-            pickable.OnRespawn.AddListener(RemovePickable);
-            playerEvents.OnPickUp?.Invoke();
-        }
-    }
-    public virtual void RemovePickable()
-    {
-        // 如果在捡起的状态下箱子重新生成了，所以就要把手里的东西置空
-        if (holding)
-        {
-            pickable = null;
-            holding = false;
-        }
-    }
-
     
     // 边缘检测，两个参数是最大向前检测距离和最大向下检测距离，不在这个范围内说明不能成功扒在物体边缘
     protected virtual bool DetectingLedge(float forwardDistance, float downwardDistance, out RaycastHit ledgeHit)
@@ -506,6 +454,7 @@ public class Player : Entity<Player>
                 // 角色位置 移动到 射线监测点 减去 侧向偏移 加上 纵向偏移的位置
                 // 这是将角色先挪到一个合适的位置，进入悬挂状态后要进行射线判断
                 transform.position = hit.point - lateralOffset + verticalOffset;
+                
                 states.Change<LedgeHangingPlayerState>();
                 playerEvents.OnLedgeGrabbed?.Invoke();
             }
@@ -532,8 +481,11 @@ public class Player : Entity<Player>
         }
     }
     
-    public virtual void StartGrind() => states.Change<RailGrindPlayerState>();
-    
+    public virtual void StartGrind()
+    {
+        states.Change<RailGrindPlayerState>();
+    }
+
     public virtual void Backflip(float force)
     {
         // 能后空翻 且 手里没拿东西
@@ -564,12 +516,11 @@ public class Player : Entity<Player>
         controller.height = height;
         controller.center += Vector3.up * delta * 0.5f;
     }
-    // 这里我没有第二次封装，感觉没什么必要
-    public virtual bool canStandUp => !SphereCast(Vector3.up, originHeight, out _);
+   
     
     public virtual void CrawlingAccelerate(Vector3 direction)
     {
-        Accelerate(direction, stats.current.crawlingTurningSpeed, stats.current.crawlingAcceleration, stats.current.crawlingTopSpeed);
+        Accelerate(direction, stats.current.crawlingTurningDrag, stats.current.crawlingAcceleration, stats.current.crawlingTopSpeed);
     }
 
     public virtual void AirDive()
@@ -607,6 +558,7 @@ public class Player : Entity<Player>
         var multiplier = downwards ? downwardForce : upwardForce;
         // 计算在坡度上面获取到的速度
         var delta = factor * multiplier * Time.deltaTime;
+        
         // 按照下坡方向给速度，面朝上坡肯定获得负速度，要减速，面朝下坡就是正的
         lateralVelocity += localSlopeDirection * delta;
     }
@@ -644,7 +596,7 @@ public class Player : Entity<Player>
     {
         // 什么时候能在空中冲刺？
         // 属性允许，人物不在地面，空中冲刺次数没达到上限
-        var canAirDash = stats.current.canAirDash && !isGrounded && airDashCounter < stats.current.allowedAirDashTimes;
+        var canAirDash = stats.current.canAirDash && !isGrounded && airDashCounter < stats.current.allowedAirDash;
         // 什么时候允许地面冲刺？
         // 属性允许，人物在地面，没有在冲刺冷却时间内
         var canGroundDash = stats.current.canGroundDash && isGrounded &&
@@ -662,7 +614,8 @@ public class Player : Entity<Player>
             states.Change<DashPlayerState>();
         }
     }
-
+    
+    public virtual void ResetAirSpins() => airSpinCounter = 0;
     public virtual void ResetAirDash() => airDashCounter = 0;
 
     public virtual void WallDrag(Collider other)
@@ -685,27 +638,85 @@ public class Player : Entity<Player>
             }
         }
     }
-
-    public virtual void DirectionalJump(Vector3 direction, float height, float distance)
-    {
-        // 蹬墙跳了，次数+1
-        jumpCounter++;
-        // 垂直速度增加
-        verticalVelocity = Vector3.up * height;
-        // 水平速度按照方向增加
-        lateralVelocity = direction * distance;
-        playerEvents.OnJump?.Invoke();
-    }
     
-    public virtual bool isAlive => !health.isEmpty;
-
-
     public virtual void GrabPole(Collider other)
     {
         if (stats.current.canPoleClimb && velocity.y <= 0 && !holding && other.TryGetComponent(out Pole pole))
         {
             this.pole = pole;
             states.Change<PoleClimbingPlayerState>();
+        }
+    }
+    
+    protected override bool EvaluateLanding(RaycastHit hit)
+    {
+        return base.EvaluateLanding(hit) && !hit.collider.CompareTag(GameTags.Spring); 
+    }
+    
+    protected override void HandleSlopeLimit(RaycastHit hit)
+    {
+        if (onWater) return;
+    
+        var slopeDirection = Vector3.Cross(hit.normal, Vector3.Cross(hit.normal, Vector3.up));
+        slopeDirection = slopeDirection.normalized;
+        controller.Move(slopeDirection * stats.current.slideForce * Time.deltaTime);
+    }
+
+    protected override void HandleHighLedge(RaycastHit hit)
+    {
+        if (onWater) return;
+    
+        var edgeNormal = hit.point - position;
+        var edgePushDirection = Vector3.Cross(edgeNormal, Vector3.Cross(edgeNormal, Vector3.up));
+        controller.Move(edgePushDirection * stats.current.gravity * Time.deltaTime);
+    }
+    
+    protected override void Awake()
+    {
+        base.Awake();
+        InitializedInputs();
+        InitializedStats();
+        InitializeTag();
+        InitializeHealth();
+        InitializeRespawn();
+        
+        entityEvents.OnGroundEnter.AddListener(() =>
+        {
+            ResetJumps();
+            ResetAirSpins();
+            ResetAirDash();
+        });
+        
+        entityEvents.OnRailEnter.AddListener(() =>
+        {
+            ResetJumps();
+            ResetAirSpins();
+            ResetAirDash();
+            StartGrind();
+        });
+    }
+    
+    protected void OnTriggerStay(Collider other)
+    {
+        // 检测到在和Trigger接触时，看看是不是和水解除了
+        if (other.CompareTag(GameTags.VolumeWater))
+        {
+            // 如果是和水接触且不在水里，且水已经包含玩家的位置了
+            if (!onWater && other.bounds.Contains(unsizedPosition))
+            {
+                // 进入水里
+                EnterWater(other);
+            }
+            else if (onWater) // 否则不在水里的时候
+            {
+                // 设定一个脱离的坐标
+                var exitPoint = position + Vector3.down * k_waterExitOffset;
+                // 不包含这个偏移坐标，就退出水里
+                if (!other.bounds.Contains(exitPoint))
+                {
+                    ExitWater();
+                }
+            }
         }
     }
 }

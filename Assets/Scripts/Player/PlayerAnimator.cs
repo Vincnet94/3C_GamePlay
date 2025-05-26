@@ -12,8 +12,8 @@ public class PlayerAnimator : MonoBehaviour
         public int animatorLayer;       // 哪一个动画层
         public string toAnimationState; // 要变到哪个动画
     }
-    public List<ForcedTransition> forcedTransitions;    // 这是我们的动画列表，等一会要在Unity中给它添加一些内容
-    protected Dictionary<int, ForcedTransition> m_forcedTransisions;    // 动画状态的字典，键是fromStateId，值是对应的ForcedTransition
+    
+    public Animator animator;
     
     // 与动画机中相对应的变量名
     [Header("Parameters Names")] 
@@ -28,6 +28,10 @@ public class PlayerAnimator : MonoBehaviour
     public string isHoldingName = "Is Holding";
     public string onStateChangedName = "On State Changed";
     
+    [Header("Settings")] 
+    public float minLateralAnimationSpeed = 0.5f;   // 最短动画速度
+    public List<ForcedTransition> forcedTransitions;    // 目前只有 LedgeClimbingPlayerState 攀爬
+    
     //上面的十个属性对应的十个hash，用来切换到确切的动画状态
     protected int m_stateHash;
     protected int m_lastStateHash;
@@ -40,46 +44,15 @@ public class PlayerAnimator : MonoBehaviour
     protected int m_isHoldingHash;
     protected int m_onStateChangedHash;
     
-    // 这里是我们实际上参与运行的一些变量
-    [Header("Settings")] 
-    public float minLateralAnimationSpeed = 0.5f;   // 最短动画速度
+    protected Dictionary<int, ForcedTransition> m_forcedTransisions;    // 动画状态的字典，键是fromStateId，值是对应的ForcedTransition
 
     protected Player m_player;
-    
-    public Animator animator;
-
-    protected void Start()
-    {
-        // 初始化这些东西
-        InitializePlayer();
-        InitializedForcedTransitions();
-        InitializedParametersHash();
-        InitializedAnimatorTrigger();
-    }
-    
-    protected void LateUpdate()
-    {
-        // 每一帧最后的时候重新设置一下这些变量，因为动画要随状态的改变而改变，而状态改变是在Update里面进行的，所以这里要在LateUpdate里面去改变动画机的状态，避免动画机状态改变不及时的问题。
-        HandleAnimatorParameters();
-    }
     
     protected virtual void InitializePlayer()
     {
         m_player = GetComponent<Player>();
         // 这里弄一个委托，在动画变化的时候加入HandleForcedTransitions函数监听。
         m_player.states.events.onChange.AddListener(HandleForcedTransitions);   
-    }
-    // 动画变化时执行的函数
-    protected virtual void HandleForcedTransitions()
-    {
-        // 这里需要知道它最后一个状态是什么。这里获取它的索引。
-        var lastStateIndex = m_player.states.lastIndex;
-
-        if (m_forcedTransisions.ContainsKey(lastStateIndex))
-        {
-            var layer = m_forcedTransisions[lastStateIndex].animatorLayer;
-            animator.Play(m_forcedTransisions[lastStateIndex].toAnimationState, layer);
-        }
     }
     
     protected virtual void InitializedForcedTransitions()
@@ -126,6 +99,18 @@ public class PlayerAnimator : MonoBehaviour
         });
     }
     
+    // 动画变化时执行的函数
+    protected virtual void HandleForcedTransitions()
+    {
+        // 这里需要知道它最后一个状态是什么。这里获取它的索引。
+        var lastStateIndex = m_player.states.lastIndex;
+
+        if (m_forcedTransisions.ContainsKey(lastStateIndex))
+        {
+            var layer = m_forcedTransisions[lastStateIndex].animatorLayer;
+            animator.Play(m_forcedTransisions[lastStateIndex].toAnimationState, layer);
+        }
+    }
     
     protected virtual void HandleAnimatorParameters()
     {
@@ -147,5 +132,20 @@ public class PlayerAnimator : MonoBehaviour
         animator.SetFloat(m_lateralAnimationSpeedHash, lateralAnimationSpeed);
         animator.SetInteger(m_jumpCounterHash, m_player.jumpCounter);
         animator.SetBool(m_isGroundedHash, m_player.isGrounded);
+    }
+    
+    protected void Start()
+    {
+        // 初始化这些东西
+        InitializePlayer();
+        InitializedForcedTransitions();
+        InitializedParametersHash();
+        InitializedAnimatorTrigger();
+    }
+    
+    protected void LateUpdate()
+    {
+        // 每一帧最后的时候重新设置一下这些变量，因为动画要随状态的改变而改变，而状态改变是在Update里面进行的，所以这里要在LateUpdate里面去改变动画机的状态，避免动画机状态改变不及时的问题。
+        HandleAnimatorParameters();
     }
 }

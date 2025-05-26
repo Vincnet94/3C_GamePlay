@@ -51,26 +51,6 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
         this.entity = GetComponent<T>();
     }
     
-    protected virtual void Start() // 这里一定要改成protected or public
-    {
-        // 在开始时初始化实体
-        InitializedEntity();    // 真正能够执行，是因为挂载了子类PlayerStateManager，它继承所有非私有成员、方法，一运行， 由于 子类没有重写 Start 方法，所以实际上调用的是从 父类继承过来的 Start 方法
-        // 在开始时初始化状态列表
-        InitializedStates();
-    }
-    
-    // 在状态管理器中，对状态进行调用。
-    public virtual void Step()
-    {
-        if (current != null && Time.timeScale > 0) // 当前有状态且游戏没暂停
-        {
-            // 让这个实体的当前状态生效
-            current.Step(entity);
-            // 到这你可能蒙了，但是进入current.Step()看看，它是我们早就实现了的
-            // 它被每帧调用，同时在它内部调用了OnStep()函数，而OnStep则是我们在具体的某一个状态中实现的，比如我们已经做出的IdlePlayerState。
-        }
-    }
-    
     public virtual void Change(int to)
     {
         if (to >= 0 && to < m_list.Count)
@@ -89,6 +69,7 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
             Change(m_states[type]);
         }
     }
+    
     // 真正的切换操作
     public virtual void Change(EntityState<T> toState)
     {
@@ -118,9 +99,21 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
         }
     }
     
+    // 在状态管理器中，对状态进行调用。
+    public virtual void Step()
+    {
+        if (current != null && Time.timeScale > 0) // 当前有状态且游戏没暂停
+        {
+            // 让这个实体的当前状态生效
+            current.Step(entity);
+            // 到这你可能蒙了，但是进入current.Step()看看，它是我们早就实现了的
+            // 它被每帧调用，同时在它内部调用了OnStep()函数，而OnStep则是我们在具体的某一个状态中实现的，比如我们已经做出的IdlePlayerState。
+        }
+    }
+    
     public virtual void Contact(Collider other)
     {
-        // 当当前状态不是空 且 没有暂停时
+        // 当前状态不是空 且 没有暂停时
         if (current != null && Time.timeScale > 0)
         {
             // 触发当前状态的OnContact函数，这需要在EntityState中声明
@@ -140,5 +133,16 @@ public abstract class EntityStateManager<T> : EntityStateManager where T : Entit
     }
     
     // 检查状态中有没有扒在边缘的状态用到的
-    public virtual bool ContainsStateOfType(Type type) => m_states.ContainsKey(type);
+    public virtual bool ContainsStateOfType(Type type)
+    {
+        return m_states.ContainsKey(type);
+    }
+    
+    protected virtual void Start() // 这里一定要改成protected or public
+    {
+        // 在开始时初始化实体
+        InitializedEntity();    // 真正能够执行，是因为挂载了子类PlayerStateManager，它继承所有非私有成员、方法，一运行， 由于 子类没有重写 Start 方法，所以实际上调用的是从 父类继承过来的 Start 方法
+        // 在开始时初始化状态列表
+        InitializedStates();
+    }
 }

@@ -38,6 +38,7 @@ public class WaypointManager : MonoBehaviour
         {
             return;
         }
+        
         // 如果是pingpong模式
         if (mode == WaypointMode.PingPong)
         {
@@ -75,6 +76,7 @@ public class WaypointManager : MonoBehaviour
             }
         }
     }
+    
     // 携程，改变路径点
     protected virtual IEnumerator Change(int toIndex)
     {

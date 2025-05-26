@@ -4,9 +4,13 @@ using UnityEngine;
 
 public class HurtPlayerState : PlayerState
 {
-    protected override void OnEnter(Player entity){}
+    protected override void OnEnter(Player entity)
+    {
+    }
 
-    protected override void OnExit(Player entity){}
+    protected override void OnExit(Player entity)
+    {
+    }
 
     protected override void OnStep(Player entity)
     {
@@ -30,5 +34,7 @@ public class HurtPlayerState : PlayerState
         }
     }
 
-    protected override void OnContact(Player entity, Collider other){}
+    protected override void OnContact(Player entity, Collider other)
+    {
+    }
 }

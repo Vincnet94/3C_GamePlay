@@ -34,6 +34,7 @@ public class UISaveCard : MonoBehaviour
     protected int m_index;
     // GameData就是游戏的存档类，它规定了存档里面有什么数据
     protected GameData m_data;
+    
     // 当前卡片有没有存档数据
     public bool isFilled { get; protected set; }
 
@@ -49,7 +50,9 @@ public class UISaveCard : MonoBehaviour
     
     public virtual void Delete()
     {
-        
+        GameSaver.instance.Delete(m_index);
+        Fill(m_index, null);
+        EventSystem.current.SetSelectedGameObject(newGameButton.gameObject);
     }
     
     // 如果没存档，那就要创建存档

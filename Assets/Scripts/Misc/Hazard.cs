@@ -12,16 +12,6 @@ public class Hazard : MonoBehaviour, IEntityContact
 
     protected Collider m_collider;
     
-    protected void Awake()
-    {
-        // 将tag改为Hazard
-        tag = GameTags.Hazard;
-        // 获取到这个危险物的碰撞体
-        m_collider = GetComponent<Collider>();
-        // 如果是液体，那就要设置成trigger，不要有碰撞的物理效果
-        m_collider.isTrigger = !isSolid;
-    }
-
     protected virtual void TryToApplyDamageTo(Player player)
     {
         // 因为伤害是有一定条件才能触发的，所以是尝试伤害
@@ -32,6 +22,7 @@ public class Hazard : MonoBehaviour, IEntityContact
             player.ApplyDamage(damage, transform.position);
         }
     }
+    
     // 这里是实现继承接口的函数，在实体与它接触时
     public virtual void OnEntityContact(Entity entity)
     {
@@ -40,6 +31,16 @@ public class Hazard : MonoBehaviour, IEntityContact
         {
             TryToApplyDamageTo(player);
         }
+    }
+    
+    protected void Awake()
+    {
+        // 将tag改为Hazard
+        tag = GameTags.Hazard;
+        // 获取到这个危险物的碰撞体
+        m_collider = GetComponent<Collider>();
+        // 如果是液体，那就要设置成trigger，不要有碰撞的物理效果
+        m_collider.isTrigger = !isSolid;
     }
     
     // 这个函数是为了实现：如果你一直站在危险物上面，也要给出伤害

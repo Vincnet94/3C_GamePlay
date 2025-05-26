@@ -12,10 +12,12 @@ public class Toggle : MonoBehaviour
     public bool state = true;
     // 如果需要控制多个触发器，就通过这个列表管理
     public Toggle[] multiTrigger;
+    
     // 触发时发送事件
     public UnityEvent OnActivate;
     // 关闭时发送事件
     public UnityEvent OnDeactivate;
+    
     // 为了避免递归死循环调用，我这里加了一个判断条件，用来判断当前物体的toggle携程是否在运行
     protected bool m_isRunning = false;
 

@@ -28,15 +28,18 @@ public class HUD : MonoBehaviour
     {
         coins.text = value.ToString(coinsFormat);
     }
+    
     protected virtual void UpdateRetries(int value)
     {
         retires.text = value.ToString(retriesFormat);
     }
+    
     // 血量直接拿player里的血量就行了
     protected virtual void UpdateHealth()
     {
         health.text = m_player.health.current.ToString(heartsFormat);
     }
+    
     // 由于星星传的是bool数组，所以需要遍历，同时事件类型也需要设置为参数为bool[]的，我个人觉得使用整数控制星星会更加直观。
     protected virtual void UpdateStars(bool[] value)
     {
@@ -45,6 +48,7 @@ public class HUD : MonoBehaviour
             starsImages[i].enabled = value[i];
         }
     }
+    
     // 这里的工作是把时间显示到界面上，显示的是m_score.time
     protected virtual void UpdateTimer()
     {

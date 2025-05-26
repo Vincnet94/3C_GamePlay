@@ -47,6 +47,7 @@ public class PoleClimbingPlayerState : PlayerState
             var speed = inputDirection.z > 0
                 ? entity.stats.current.poleClimbUpSpeed
                 : entity.stats.current.poleClimbDownSpeed;
+            
             entity.verticalVelocity = Vector3.up * speed;
             // 向上爬就给向上的速度，向下爬就向下的速度
         }
@@ -59,7 +60,7 @@ public class PoleClimbingPlayerState : PlayerState
         if (entity.inputs.GetJumpDown())
         {
             entity.FaceDirection(-poleDirection);
-            entity.DirectionalJump(-poleDirection, entity.stats.current.poleClimbJumpHeight, entity.stats.current.poleClimbJumpHeight);
+            entity.DirectionalJump(-poleDirection, entity.stats.current.poleJumpHeight, entity.stats.current.poleJumpDistance);
             entity.states.Change<FallPlayerState>();
         }
         

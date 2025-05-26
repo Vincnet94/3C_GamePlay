@@ -9,11 +9,13 @@ public class UILevelList : MonoBehaviour
     public bool focusFirstElement = true;
     public UILevelCard card;
     public RectTransform container;
+    
     protected List<UILevelCard> m_cardList = new List<UILevelCard>();
     
     protected void Awake()
     {
         var levels = Game.instance.levels;
+        
         for (int i = 0; i < levels.Count; i++)
         {
             // 把关卡卡片都加到列表里面去

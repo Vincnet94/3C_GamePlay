@@ -49,41 +49,6 @@ public class PlayerInputManager : MonoBehaviour
         m_glide = actions["Glide"];
     }
     
-    public virtual bool IsLookingWithMouse()
-    {
-        // 判断鼠标是否正在激活该动作
-        if (m_look.activeControl == null)
-        {
-            // 说明不是鼠标输入
-            return false;
-        }
-        
-        // 否则看看设备名是不是鼠标
-        return m_look.activeControl.device.name.Equals(k_mouseDeviceName);
-    }
-    
-    // 获取经过十字形死区（Cross Dead Zone）处理后的三维向量
-    public virtual Vector3 GetAxisWithCrossDeadZone(Vector2 axis)
-    {
-        // 获取默认配置文件里面的死区数据，如果想修改这个值，需要在InputSystem模块设置里面新建一个配置文件进行修改，一般我们是不修改，默认0.125
-        var deadZone = InputSystem.settings.defaultDeadzoneMin;
-        
-        // 如果输入的值比死区大，那么说明它是有效输入，否则是无效输入
-        axis.x = Mathf.Abs(axis.x) > deadZone ? RemapToDeadzone(axis.x, deadZone) : 0;
-        axis.y = Mathf.Abs(axis.y) > deadZone ? RemapToDeadzone(axis.y, deadZone) : 0;
-        
-        // 虽然我们总说C#中要注意减少new的使用，但是有时候就是无法避免的，这里要返回一个Vector3，不用new那上哪去找一个Vector3来呢？
-        return new Vector3(axis.x, 0, axis.y);
-    }
-    // 校正受死区影响的输入值
-    protected float RemapToDeadzone(float value, float deadzone)
-    {
-        // 由于死区的输入是无效的，所以我们要换算一下有效输入的比例，你可以画个数轴看看，假设死区是0.1，那么在[0, 1]上，有效的输入区间是[0.1, 0.9]，如果我们拿到一个输入是0.6，显然我们需要换算一下它在有效输入区间上的比例是多少，所以让它们都减去死区的值，就能算出来了。
-        // 当 value > 0, 有效输入区间为[deadzone, 1]
-        // 当 value < 0, 有效输入区间为[-1, -deadzone]
-        return (value - (value > 0 ? -deadzone : deadzone)) / (1-deadzone);
-    }
-    
     
     // 显然我们要知道移动的话要往哪个方向移动，而且这是一个三维游戏，所以要拿到移动方向的三维向量
     public virtual Vector3 GetMovementDirection()
@@ -139,6 +104,26 @@ public class PlayerInputManager : MonoBehaviour
         // 否则返回经过死区计算的值（比如手柄输入）
         return GetAxisWithCrossDeadZone(value);
     }
+   
+    public virtual bool IsLookingWithMouse()
+    {
+        // 判断鼠标是否正在激活该动作
+        if (m_look.activeControl == null)
+        {
+            // 说明不是鼠标输入
+            return false;
+        }
+        
+        // 否则看看设备名是不是鼠标
+        return m_look.activeControl.device.name.Equals(k_mouseDeviceName);
+    }
+    
+    // 这是为了在后空翻时锁定移动操作，不锁定移动会出问题
+    public virtual void LockMovementDirection(float duration = 0.25f)
+    {
+        m_movementDirectionUnlockTime = Time.time + duration;
+    }
+    
     
     public virtual bool GetJumpDown()
     {
@@ -154,14 +139,6 @@ public class PlayerInputManager : MonoBehaviour
         // 否则不能跳
         return false;
     }
-    
-    // 这是为了在后空翻时锁定移动操作，不锁定移动会出问题
-    public virtual void LockMovementDirection(float duration = 0.25f)
-    {
-        m_movementDirectionUnlockTime = Time.time + duration;
-    }
-    
-    
     public virtual bool GetRun() => m_run.IsPressed();
     public virtual bool GetRunUp() => m_run.WasReleasedThisFrame();
     public virtual bool GetJumpUp() => m_jump.WasReleasedThisFrame();      // 检测这一帧跳跃键是否松开
@@ -176,6 +153,31 @@ public class PlayerInputManager : MonoBehaviour
     public virtual bool GetCrouchAndCrawl() => m_crouch.IsPressed();
     public virtual bool GetAirDive() => m_airDive.WasPressedThisFrame();
     public virtual bool GetGlide() => m_glide.IsPressed();
+    
+    
+    // 获取经过十字形死区（Cross Dead Zone）处理后的三维向量
+    protected virtual Vector3 GetAxisWithCrossDeadZone(Vector2 axis)
+    {
+        // 获取默认配置文件里面的死区数据，如果想修改这个值，需要在InputSystem模块设置里面新建一个配置文件进行修改，一般我们是不修改，默认0.125
+        var deadZone = InputSystem.settings.defaultDeadzoneMin;
+        
+        // 如果输入的值比死区大，那么说明它是有效输入，否则是无效输入
+        axis.x = Mathf.Abs(axis.x) > deadZone ? RemapToDeadzone(axis.x, deadZone) : 0;
+        axis.y = Mathf.Abs(axis.y) > deadZone ? RemapToDeadzone(axis.y, deadZone) : 0;
+        
+        // 虽然我们总说C#中要注意减少new的使用，但是有时候就是无法避免的，这里要返回一个Vector3，不用new那上哪去找一个Vector3来呢？
+        return new Vector3(axis.x, 0, axis.y);
+    }
+    
+    // 校正受死区影响的输入值
+    protected float RemapToDeadzone(float value, float deadzone)
+    {
+        // 由于死区的输入是无效的，所以我们要换算一下有效输入的比例，你可以画个数轴看看，假设死区是0.1，那么在[0, 1]上，有效的输入区间是[0.1, 0.9]，如果我们拿到一个输入是0.6，显然我们需要换算一下它在有效输入区间上的比例是多少，所以让它们都减去死区的值，就能算出来了。
+        // 当 value > 0, 有效输入区间为[deadzone, 1]
+        // 当 value < 0, 有效输入区间为[-1, -deadzone]
+        return (value - (value > 0 ? -deadzone : deadzone)) / (1-deadzone);
+    }
+    
     
     protected virtual void Awake()
     {

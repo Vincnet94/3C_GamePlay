@@ -9,11 +9,12 @@ public class Collectable : MonoBehaviour
 {
     [Header("General Settings")]
     public bool collectOnContact = true;        // 是否在接触时被收集
-    public GameObject display;                  // 可收集物的模型，不管是金币还是什么道具都是一样的
-    public ParticleSystem particle;     
-    public float ghostingDuration = 0.5f;       // 指定可收集物品的 “幽灵化” 持续时间。在这个时间段内，物品不能被收集，之后才可以被玩家收集
     public int times = 1;                       // 可被收集的次数
-
+    public float ghostingDuration = 0.5f;       // 指定可收集物品的 “幽灵化” 持续时间。在这个时间段内，物品不能被收集，之后才可以被玩家收集
+    public GameObject display;                  // 可收集物的模型，不管是金币还是什么道具都是一样的
+    public AudioClip clip;                      // 吃金币音效
+    public ParticleSystem particle;     
+    
     [Header("Visibility Settings")]
     public bool hidden;                         // 是否初始时隐藏
     public float quickShowHeight = 2f;          // 隐藏的可收集物品被触发显示时，它向上移动的高度
@@ -23,30 +24,29 @@ public class Collectable : MonoBehaviour
     [Header("Life Time Settings")] 
     public bool hasLifeTime;                    // 是否有生命周期。如果设置为true，物品会在一定时间后自动消失
     public float lifeTimeDuration = 5f;
+    
+    [Header("Physics Settings")]
+    public bool usePhysics;                     // 是否使用物理模拟。如果设置为true，物品会受到重力和碰撞的影响
+    public float collisionRadius = 0.5f;
+    public float gravity = 15f;                 // 受到的重力大小。值越大，物品下落得越快public float collisionRadius = 0.5f;
+    public float bounciness = 0.98f;            // 弹性系数。当物品与其他物体碰撞时，碰撞后的速度会乘以这个系数，模拟弹性碰撞
+    public float maxBounceYVelocity = 10f;      // 在垂直方向上的最大反弹速度
+    public float minForceToStopPhysics = 3f;    // 当垂直速度小于这个值时，停止物理模拟。这可以防止物品在地面上无限弹跳。
+    public bool randomizeInitialDirection = true;
+    public Vector3 initialVelocity = new Vector3(0, 12, 0); // 初始速度向量。如果randomizeInitialDirection为true，物品会以这个速度向量为基础，随机改变方向。
+    public AudioClip collisionClip;             // 撞墙音效
+    
+    [Space(15)] 
+    public UnityEvent<Player> onCollect;
+    
+    protected AudioSource m_audio;
+    protected Collider m_collider;
+    
     protected bool m_vanished;                  // 是否已经消失。当物品被收集或生命周期结束时，这个值会被设置为true。
     protected bool m_ghosting = true;           // 是否处于 “幽灵化” 状态。在 “幽灵化” 期间，物品不能被收集。
     protected float m_elapsedGhostingTime;      // 处于 “幽灵化” 状态的时间。当这个时间超过ghostingDuration时，“幽灵化” 状态结束，物品可以被收集。
     protected float m_elapsedLifeTime;          // 已经存在的时间。如果hasLifeTime为true，当这个时间超过lifeTimeDuration时，物品会自动消失
-
-    [Header("Physics Settings")]
-    public bool usePhysics;                     // 是否使用物理模拟。如果设置为true，物品会受到重力和碰撞的影响
-    public float gravity = 15f;                 // 受到的重力大小。值越大，物品下落得越快
-    public bool randomizeInitialDirection = true;
-    public Vector3 initialVelocity = new Vector3(0, 12, 0); // 初始速度向量。如果randomizeInitialDirection为true，物品会以这个速度向量为基础，随机改变方向。
-    public float collisionRadius = 0.5f;
-    public float bounciness = 0.98f;            // 弹性系数。当物品与其他物体碰撞时，碰撞后的速度会乘以这个系数，模拟弹性碰撞
-    public float maxBounceYVelocity = 10f;      // 在垂直方向上的最大反弹速度
-    public float minForceToStopPhysics = 3f;    // 当垂直速度小于这个值时，停止物理模拟。这可以防止物品在地面上无限弹跳。
-    protected Collider m_collider;
     protected Vector3 m_velocity;
-    
-    [Header("Audio Settings")] 
-    public AudioClip clip;                      // 吃金币音效
-    public AudioClip collisionClip;             // 撞墙音效
-    protected AudioSource m_audio;
-
-    [Space(15)] 
-    public UnityEvent<Player> onCollect;
 
     protected const int k_verticalMinRotation = 0;      // 前缀k 表示常量
     protected const int k_verticalMaxRotation = 30;
@@ -62,6 +62,7 @@ public class Collectable : MonoBehaviour
             m_audio = gameObject.AddComponent<AudioSource>();
         }
     }
+    
     // 初始化可收集物的碰撞体
     protected virtual void InitializeCollider()
     {
@@ -70,6 +71,7 @@ public class Collectable : MonoBehaviour
         // 设置它为Trigger，因为你不能和player进行实体碰撞，既然要吃这个东西，和触发器碰撞到就行了
         m_collider.isTrigger = true;
     }
+    
     // 初始化位置
     protected virtual void InitializeTransform()
     {
@@ -78,6 +80,7 @@ public class Collectable : MonoBehaviour
         // 对象与世界轴或父轴完全对齐，也就是说归零它的旋转。
         transform.rotation = Quaternion.identity;
     }
+    
     // 初始化展示
     protected virtual void InitializeDisplay()
     {
@@ -85,6 +88,7 @@ public class Collectable : MonoBehaviour
         // 如果它不在箱子里，那就让它显示
         display.SetActive(!hidden);
     }
+    
     // 初始化速率
     protected virtual void InitializeVelocity()
     {
@@ -109,6 +113,97 @@ public class Collectable : MonoBehaviour
         m_velocity = direction * force;
     }
 
+     // 收集函数，还记得我们在ItemBox里面写的Collect吗，如果金币处于在能收集的状态，就要收集它，这里实现具体的逻辑
+    public virtual void Collect(Player player)
+    {
+        // 要收集金币，首先它不能是消失了
+        // ghosting 就是在金币从箱子里面爆出来的时候不要立刻能够吃到，直到ghosting结束了才能吃到
+        if (!m_vanished && !m_ghosting)
+        {
+            // 如果是没藏起来的
+            if (!hidden)
+            {
+                // 直接消失
+                Vanish();
+                // 播放特效（如果有的话）
+                if (particle != null)
+                {
+                    particle.Play();
+                }
+            }
+            else // 如果藏起来了
+            {
+                // 开启携程展示金币最后的动作
+                StartCoroutine(QuickShowRoutine());
+            }
+            
+            // 开启携程 不管金币隐藏还是显示，都能收集金币
+            StartCoroutine(CollectRoutine(player));
+        }
+    }
+    
+    protected virtual IEnumerator CollectRoutine(Player player)
+    {
+        // 假如你一次要收集多个东西的时候，就需要循环收集，目前这里只收集一个，所以 times 是 1
+        for (int i = 0; i < times; i++)
+        {
+            m_audio.Stop();
+            m_audio.PlayOneShot(clip);
+            
+            onCollect?.Invoke(player);
+            yield return new WaitForSeconds(0.1f);
+        }
+    }
+    
+    protected virtual IEnumerator QuickShowRoutine()
+    {
+        // 流逝时间
+        var elapsedTime = 0f;
+        // 保存金币的位置
+        var initializePosition = transform.position;
+        // 设定金币要到什么地方去
+        var targetPosition = initializePosition + Vector3.up * quickShowHeight;
+        
+        // 让金币激活
+        display.SetActive(true);
+        // 关掉金币的碰撞体
+        m_collider.enabled = false;
+        
+        // 当 流逝时间 小于 展示时间 的时候
+        while (elapsedTime < quickShowDuration)
+        {
+            // 算一下展示的进度
+            var t = elapsedTime / quickShowDuration;
+            // 让金币朝着目标方向插值移动，每次移动的比例由展示进度控制
+            transform.position = Vector3.Lerp(initializePosition, targetPosition, t);
+            // 让流逝时间增加
+            elapsedTime += Time.deltaTime;
+            // 每轮执行一下
+            yield return null;
+        }
+        
+        // while循环结束后，调整金币坐标到目标点
+        transform.position = targetPosition;
+        
+        // 等待 hideDuration 时间
+        yield return new WaitForSeconds(hideDuration);
+        // 把金币放回箱子里再让它消失
+        transform.position = initializePosition;
+        Vanish();
+    }
+    
+    public virtual void Vanish()
+    {
+        // 消失了就拿不到了，就没了，如果没有消失
+        if (!m_vanished)
+        {
+            m_vanished = true;
+            m_elapsedLifeTime = 0;
+            display.SetActive(false);
+            m_collider.enabled = false;
+        }
+    }
+    
     protected virtual void HandleGhosting()
     {
         // 如果是 “幽灵化” 状态
@@ -140,18 +235,6 @@ public class Collectable : MonoBehaviour
                 // 物体消失
                 Vanish();
             }
-        }
-    }
-
-    public virtual void Vanish()
-    {
-        // 消失了就拿不到了，就没了，如果没有消失
-        if (!m_vanished)
-        {
-            m_vanished = true;
-            m_elapsedLifeTime = 0;
-            display.SetActive(false);
-            m_collider.enabled = false;
         }
     }
 
@@ -236,83 +319,6 @@ public class Collectable : MonoBehaviour
                 HandleSweep();
             }
         }
-    }
-    
-     // 收集函数，还记得我们在ItemBox里面写的Collect吗，如果金币处于在能收集的状态，就要收集它，这里实现具体的逻辑
-    public virtual void Collect(Player player)
-    {
-        // 要收集金币，首先它不能是消失了
-        // ghosting 就是在金币从箱子里面爆出来的时候不要立刻能够吃到，直到ghosting结束了才能吃到
-        if (!m_vanished && !m_ghosting)
-        {
-            // 如果是没藏起来的
-            if (!hidden)
-            {
-                // 直接消失
-                Vanish();
-                // 播放特效（如果有的话）
-                if (particle != null)
-                {
-                    particle.Play();
-                }
-            }
-            else // 如果藏起来了
-            {
-                // 开启携程展示金币最后的动作
-                StartCoroutine(QuickShowRoutine());
-            }
-            
-            // 开启携程 不管金币隐藏还是显示，都能收集金币
-            StartCoroutine(CollectRoutine(player));
-        }
-    }
-    protected virtual IEnumerator CollectRoutine(Player player)
-    {
-        // 假如你一次要收集多个东西的时候，就需要循环收集，目前这里只收集一个，所以 times 是 1
-        for (int i = 0; i < times; i++)
-        {
-            m_audio.Stop();
-            m_audio.PlayOneShot(clip);
-            
-            onCollect?.Invoke(player);
-            yield return new WaitForSeconds(0.1f);
-        }
-    }
-    protected virtual IEnumerator QuickShowRoutine()
-    {
-        // 流逝时间
-        var elapsedTime = 0f;
-        // 保存金币的位置
-        var initializePosition = transform.position;
-        // 设定金币要到什么地方去
-        var targetPosition = initializePosition + Vector3.up * quickShowHeight;
-        
-        // 让金币激活
-        display.SetActive(true);
-        // 关掉金币的碰撞体
-        m_collider.enabled = false;
-        
-        // 当 流逝时间 小于 展示时间 的时候
-        while (elapsedTime < quickShowDuration)
-        {
-            // 算一下展示的进度
-            var t = elapsedTime / quickShowDuration;
-            // 让金币朝着目标方向插值移动，每次移动的比例由展示进度控制
-            transform.position = Vector3.Lerp(initializePosition, targetPosition, t);
-            // 让流逝时间增加
-            elapsedTime += Time.deltaTime;
-            // 每轮执行一下
-            yield return null;
-        }
-        
-        // while循环结束后，调整金币坐标到目标点
-        transform.position = targetPosition;
-        
-        // 等待 hideDuration 时间
-        yield return new WaitForSeconds(hideDuration);
-        // 把金币放回箱子里再让它消失
-        transform.position = initializePosition;
-        Vanish();
     }
     
     // 这两个是工具函数

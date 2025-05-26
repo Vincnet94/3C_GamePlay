@@ -492,6 +492,18 @@ MonoBehaviour:
     OnThrow:
       m_PersistentCalls:
         m_Calls: []
+    OnLedgeGrabbed:
+      m_PersistentCalls:
+        m_Calls: []
+    OnLedgeClimbing:
+      m_PersistentCalls:
+        m_Calls: []
+    OnAirDive:
+      m_PersistentCalls:
+        m_Calls: []
+    OnBackflip:
+      m_PersistentCalls:
+        m_Calls: []
     OnStompStarted:
       m_PersistentCalls:
         m_Calls: []
@@ -528,18 +540,6 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
-    OnLedgeGrabbed:
-      m_PersistentCalls:
-        m_Calls: []
-    OnLedgeClimbing:
-      m_PersistentCalls:
-        m_Calls: []
-    OnAirDive:
-      m_PersistentCalls:
-        m_Calls: []
-    OnBackflip:
-      m_PersistentCalls:
-        m_Calls: []
     OnGlidingStart:
       m_PersistentCalls:
         m_Calls: []
@@ -822,18 +822,6 @@ MonoBehaviour:
     OnThrow:
       m_PersistentCalls:
         m_Calls: []
-    OnStompStarted:
-      m_PersistentCalls:
-        m_Calls: []
-    OnStompFalling:
-      m_PersistentCalls:
-        m_Calls: []
-    OnStompLanding:
-      m_PersistentCalls:
-        m_Calls: []
-    OnStompEnding:
-      m_PersistentCalls:
-        m_Calls: []
     OnLedgeGrabbed:
       m_PersistentCalls:
         m_Calls: []
@@ -844,6 +832,18 @@ MonoBehaviour:
       m_PersistentCalls:
         m_Calls: []
     OnBackflip:
+      m_PersistentCalls:
+        m_Calls: []
+    OnStompStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    OnStompFalling:
+      m_PersistentCalls:
+        m_Calls: []
+    OnStompLanding:
+      m_PersistentCalls:
+        m_Calls: []
+    OnStompEnding:
       m_PersistentCalls:
         m_Calls: []
     OnGlidingStart:
@@ -1049,7 +1049,7 @@ MonoBehaviour:
   ledgeGrabbing: {fileID: 8300000, guid: 41650ffaf0fdca24f9c18c3a24ac04be, type: 3}
   dash: {fileID: 8300000, guid: e767569068fd6c8459c9c782d5d58ebe, type: 3}
   startRailGrind: {fileID: 8300000, guid: 9d81e49a83cae4b4689a0b4aca032110, type: 3}
-  railGrind: {fileID: 8300000, guid: 09788b1b7db5d234b9412b193468fc85, type: 3}
+  railGrind: {fileID: 0}
   grindAudio: {fileID: 4336989775125400343}
 --- !u!114 &8908896278318115829
 MonoBehaviour:
@@ -1063,8 +1063,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8d5e77e1e5843a54291a9868d1ef6ed5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  footstepVolume: 0.3
-  stepOffset: 1.25
   defaultFootsteps:
   - {fileID: 8300000, guid: b22f97dba0813824594b5c08639894df, type: 3}
   - {fileID: 8300000, guid: 21f4dfe163d3473439832314dc527047, type: 3}
@@ -1093,6 +1091,8 @@ MonoBehaviour:
     - {fileID: 8300000, guid: ad4f605a4bf074949a61b1135a3e4ce9, type: 3}
     landings:
     - {fileID: 8300000, guid: 5288344f82fcb9044a767e2bbbf5f590, type: 3}
+  footstepVolume: 0.3
+  stepOffset: 1.25
 --- !u!143 &1670815822
 CharacterController:
   m_ObjectHideFlags: 0

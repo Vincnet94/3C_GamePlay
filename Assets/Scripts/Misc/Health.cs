@@ -24,6 +24,7 @@ public class Health : MonoBehaviour
         {
             // 设置当前血量时要看看跟当前的值一样不一样，一样就不设置了
             var last = m_currentHealth;
+            
             if (value != last)
             {
                 // 别让血量超出规定范围

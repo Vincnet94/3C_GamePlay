@@ -13,15 +13,17 @@ public class PlayerFootsteps : MonoBehaviour
         public AudioClip[] landings;
     }
 
-    [Header("General Settings")] 
-    public float footstepVolume = 0.3f;
-    public float stepOffset = 1.25f;
     public AudioClip[] defaultFootsteps;
     public AudioClip[] defaultLandings;
     public Surface[] surfaces;
     
+    [Header("General Settings")] 
+    public float footstepVolume = 0.3f;
+    public float stepOffset = 1.25f;
+    
     protected Player m_player;
     protected AudioSource m_audio;
+    
     protected Vector3 m_lastLateralPosition;
     protected Dictionary<string, AudioClip[]> m_landings = new Dictionary<string, AudioClip[]>();
     protected Dictionary<string, AudioClip[]> m_footsteps = new Dictionary<string, AudioClip[]>();

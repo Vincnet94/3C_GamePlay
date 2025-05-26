@@ -65,7 +65,7 @@ public abstract class Entity : MonoBehaviour
     // 只要小于setPosition，角色就能走过去，否则需要跳跃，如，初始：（0，3，0） - （0，1，0） * （2*0.5 - 0.3） = （0，2.3，0），而地板高为2，所以实际为（0，0.3，0）
     public Vector3 stepPosition => position - transform.up * (height * 0.5f - controller.stepOffset);
     
-    // 获取实体忽略任何碰撞体大小调整后的位置
+    // 返回忽略任何碰撞体大小调整后的位置
     // 一般 position，y 与 transform.up * height * 0.5f 相抵消，
     // 如：初始position（0，1，0）、hight = 2，蹲下后position（0,0.5,0）、hight = 1
     public Vector3 unsizedPosition => position - transform.up * height * 0.5f + transform.up * originHeight * 0.5f; 
@@ -143,21 +143,7 @@ public abstract class Entity : MonoBehaviour
     }
     
      
-    // 看看点是否合适
-    public virtual bool FitsInPosition(Vector3 position)
-    {
-        // 半径是 角色控制器半径 - 角色控制器的碰撞皮肤宽度
-        var radius = controller.radius - controller.skinWidth;
-        // 偏移量 是 身高的一半 - 半径 （即胶囊体圆柱部分高度的一半）
-        var offset = height * 0.5f - radius;
-        // 检测胶囊体的圆柱上部中心点 是 当前角色位置加上向上偏移量
-        var top = position + Vector3.up * offset;
-        // 检测胶囊体的圆柱下部中心点 是 当前角色位置加上向下偏移量
-        var bottom = position - Vector3.up * offset;
-        
-        // 检查有没有物体和这个设定的胶囊体重合，没有重合的时候才能爬上去，不然你爬上去就被挡住了
-        return !Physics.CheckCapsule(top, bottom, radius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-    }
+    
 }
 
 
@@ -185,39 +171,6 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         controller.skinWidth = 0.005f;      // 建议设置为半径的10%。通俗来说就是角色可以和刚体穿模多少，默认半径0.05
         controller.minMoveDistance = 0;     // 大多数情况下为0，可以用来减少抖动
         originHeight = controller.height;
-    }
-    
-    
-    protected virtual void Awake()
-    {
-        InitializeStateManager();
-        InitializeController();
-    }
-
-    protected virtual void Update()
-    {
-        // 当角色控制器启用时才去检测这些东西
-        if (controller.enabled || m_collider != null)
-        {
-            HandleState();
-            HandleController();
-            HandleSpline();
-            HandleGround();
-            HandleContacts();
-            OnUpdate();
-        }
-    }
-
-    protected virtual void LateUpdate()
-    {
-        if (controller.enabled)
-        {
-            HandlePosition();
-        }
-    }
-    
-    protected virtual void OnUpdate()
-    {
     }
     
     protected virtual void HandleState()
@@ -350,28 +303,6 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         lastPosition = position;
 
     }
-
-    protected virtual void EnterRail(SplineContainer rails)
-    {
-        // 进入轨道时要求不在轨道上
-        if (!onRails)
-        {
-            onRails = true;
-            // 获取到轨道
-            this.rails = rails;
-            entityEvents.OnRailEnter?.Invoke();
-        }
-    }
-
-    public virtual void ExitRail()
-    {
-        if (onRails)
-        {
-            onRails = false;
-            entityEvents.OnRailExit?.Invoke();
-        }
-    }
-    
     
     protected virtual void EnterGround(RaycastHit hit)
     {
@@ -408,6 +339,26 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         }
     }
 
+    protected virtual void EnterRail(SplineContainer rails)
+    {
+        // 进入轨道时要求不在轨道上
+        if (!onRails)
+        {
+            onRails = true;
+            // 获取到轨道
+            this.rails = rails;
+            entityEvents.OnRailEnter?.Invoke();
+        }
+    }
+
+    public virtual void ExitRail()
+    {
+        if (onRails)
+        {
+            onRails = false;
+            entityEvents.OnRailExit?.Invoke();
+        }
+    }
     
     // 检测是否落地
     protected virtual bool EvaluateLanding(RaycastHit hit)
@@ -419,16 +370,6 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         return IsPointUnderStep(hit.point) && Vector3.Angle(hit.normal, Vector3.up) < controller.slopeLimit;
     }
 
-    protected virtual void HandleSlopeLimit(RaycastHit hit)
-    {
-    }
-
-    // 处理实体碰到高边缘时的情况，如 高于角色步高的台阶、坡度太陡的地面
-    protected virtual void HandleHighLedge(RaycastHit hit)
-    {
-        // 空着先不写，让子类实现
-    }
-    
     protected virtual void UpdateGround(RaycastHit hit)
     {
         // 更新地面，设定实体的父节点为Platform类型的东西。
@@ -440,6 +381,19 @@ public abstract class Entity<T> : Entity where T : Entity<T>
             localSlopeDirection = new Vector3(groundNormal.x, 0, groundNormal.z).normalized;
             transform.parent = hit.collider.CompareTag(GameTags.Platform) ? hit.transform : null;
         }
+    }
+    
+    protected virtual void HandleSlopeLimit(RaycastHit hit)
+    {
+    }
+
+    // 处理实体碰到高边缘时的情况，如 高于角色步高的台阶、坡度太陡的地面
+    protected virtual void HandleHighLedge(RaycastHit hit)
+    {
+    }
+    
+    protected virtual void OnUpdate()
+    {
     }
     
     protected virtual void OnContact(Collider other)
@@ -466,24 +420,6 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         // 初始化刚体，当在导轨上时，要加上这个
         m_rigidbody = gameObject.AddComponent<Rigidbody>();
         m_rigidbody.isKinematic = true;
-    }
-    
-    public virtual void UseCustomCollision(bool value)
-    {
-        // 首先停掉角色控制器，这里面的碰撞我们就不用了，相反关闭自定义碰撞的时候要开启
-        controller.enabled = !value;
-
-        if (value)
-        {
-            // 重新初始化碰撞体和刚体
-            InitializeCollider();
-            InitializeRigidbody();
-        }
-        else // 否则就是销毁掉自定义的碰撞体和刚体
-        {
-            Destroy(m_collider);
-            Destroy(m_rigidbody);
-        }
     }
     
     public virtual void Accelerate(Vector3 direction, float turningDrag, float acceleration, float topSpeed)
@@ -536,6 +472,33 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         }
     }
     
+    public virtual void Decelerate(float deceleration)
+    {
+        // 这是每帧要减掉的速度，根据动量定理 mv = ft，又因为是CharacterController，所以不考虑m
+        var delta = deceleration * decelerationMultiplier * Time.deltaTime;
+        
+        // 让侧向速度的模长减少delta，相信你看了前面的文档对这些向量的解释，到这里已经不需要再赘述了。
+        lateralVelocity = Vector3.MoveTowards(lateralVelocity, Vector3.zero, delta);
+    }
+    
+    public virtual void SnapToGround(float force)
+    {
+        // 如果在地上 且 垂直速度小等于0
+        if (isGrounded && verticalVelocity.y <= 0)
+        {
+            // 给垂直速度一个向下的值
+            verticalVelocity = Vector3.down * force;
+        }
+    }
+
+    public virtual void Gravity(float gravity)
+    {
+        if (!isGrounded)
+        {
+            verticalVelocity += Vector3.down * gravity * gravityMultiplier * Time.deltaTime;
+        }
+    }
+    
     public virtual void FaceDirection(Vector3 direction)
     {
         // 如果方向确实存在
@@ -564,31 +527,67 @@ public abstract class Entity<T> : Entity where T : Entity<T>
             transform.rotation = Quaternion.RotateTowards(rotation, target, rotationDelta);
         }
     }
+
     
-    public virtual void Decelerate(float deceleration)
+    // 看看点是否合适 
+    public virtual bool FitsInPosition(Vector3 position)
     {
-        // 这是每帧要减掉的速度，根据动量定理 mv = ft，又因为是CharacterController，所以不考虑m
-        var delta = deceleration * decelerationMultiplier * Time.deltaTime;
+        // 半径是 角色控制器半径 - 角色控制器的碰撞皮肤宽度
+        var radius = controller.radius - controller.skinWidth;
+        // 偏移量 是 身高的一半 - 半径 （即胶囊体圆柱部分高度的一半）
+        var offset = height * 0.5f - radius;
+        // 检测胶囊体的圆柱上部中心点 是 当前角色位置加上向上偏移量
+        var top = position + Vector3.up * offset;
+        // 检测胶囊体的圆柱下部中心点 是 当前角色位置加上向下偏移量
+        var bottom = position - Vector3.up * offset;
         
-        // 让侧向速度的模长减少delta，相信你看了前面的文档对这些向量的解释，到这里已经不需要再赘述了。
-        lateralVelocity = Vector3.MoveTowards(lateralVelocity, Vector3.zero, delta);
+        // 检查有没有物体和这个设定的胶囊体重合，没有重合的时候才能爬上去，不然你爬上去就被挡住了
+        return !Physics.CheckCapsule(top, bottom, radius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
     }
     
-    public virtual void SnapToGround(float force)
+    public virtual void UseCustomCollision(bool value)
     {
-        // 如果在地上 且 垂直速度小等于0
-        if (isGrounded && verticalVelocity.y <= 0)
+        // 首先停掉角色控制器，这里面的碰撞我们就不用了，相反关闭自定义碰撞的时候要开启
+        controller.enabled = !value;
+
+        if (value)
         {
-            // 给垂直速度一个向下的值
-            verticalVelocity = Vector3.down * force;
+            // 重新初始化碰撞体和刚体
+            InitializeCollider();
+            InitializeRigidbody();
+        }
+        else // 否则就是销毁掉自定义的碰撞体和刚体
+        {
+            Destroy(m_collider);
+            Destroy(m_rigidbody);
+        }
+    }
+    
+    protected virtual void Awake()
+    {
+        InitializeStateManager();
+        InitializeController();
+    }
+
+    protected virtual void Update()
+    {
+        // 当角色控制器启用时才去检测这些东西
+        if (controller.enabled || m_collider != null)
+        {
+            HandleState();
+            HandleController();
+            HandleSpline();
+            HandleGround();
+            HandleContacts();
+            OnUpdate();
         }
     }
 
-    public virtual void Gravity(float gravity)
+    protected virtual void LateUpdate()
     {
-        if (!isGrounded)
+        if (controller.enabled)
         {
-            verticalVelocity += Vector3.down * gravity * gravityMultiplier * Time.deltaTime;
+            HandlePosition();
         }
     }
 }

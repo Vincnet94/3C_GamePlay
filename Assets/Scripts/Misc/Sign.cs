@@ -26,17 +26,6 @@ public class Sign : MonoBehaviour
     protected Collider m_collider;
     protected Camera m_camera;
     
-    protected void Awake()
-    {
-        // 初始化
-        uiText.text = text;
-        m_initialScale = uiCanvas.transform.localScale;
-        uiCanvas.transform.localScale = Vector3.zero;
-        uiCanvas.gameObject.SetActive(true); // 让canvas缩放为0，但是是active的
-        m_collider = GetComponent<Collider>();
-        m_camera = Camera.main;
-    }
-    
     public virtual void Show()
     {
         if (!m_showing)
@@ -76,6 +65,17 @@ public class Sign : MonoBehaviour
         }
         
         uiCanvas.transform.localScale = toScale;
+    }
+    
+    protected void Awake()
+    {
+        // 初始化
+        uiText.text = text;
+        m_initialScale = uiCanvas.transform.localScale;
+        uiCanvas.transform.localScale = Vector3.zero;
+        uiCanvas.gameObject.SetActive(true); // 让canvas缩放为0，但是是active的
+        m_collider = GetComponent<Collider>();
+        m_camera = Camera.main;
     }
     
     // 人走出这个碰撞范围的时候要隐藏

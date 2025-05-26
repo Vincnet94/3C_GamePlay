@@ -6,16 +6,15 @@ using UnityEngine.Events;
 
 public class LevelStarter : Singleton<LevelStarter>
 {
-    // 在游戏开始时，需要将玩家定身不能操作一段时间，这里就是时间长短
-    public float enablePlayerDelay = 1f;
     // 关卡开始的时候发送的事件
     public UnityEvent OnStart;
-    // 获取游戏暂停的单例
-    protected LevelPauser m_pauser => LevelPauser.instance;
-    // 因为我们要在游戏开始时控制玩家的操作，所以就要控制Player，那么需要一个level脚本获取到Player
-    protected Level m_level => Level.instance;
-    // 游戏当然需要计分，所以也需要计分的工具
-    protected LevelScore m_score => LevelScore.instance;
+    
+    // 在游戏开始时，需要将玩家定身不能操作一段时间，这里就是时间长短
+    public float enablePlayerDelay = 1f;
+    
+    protected LevelPauser m_pauser => LevelPauser.instance;  // 获取游戏暂停的单例
+    protected Level m_level => Level.instance;   // 因为我们要在游戏开始时控制玩家的操作，所以就要控制Player，那么需要一个level脚本获取到Player
+    protected LevelScore m_score => LevelScore.instance;     // 游戏当然需要计分，所以也需要计分的工具
 
     protected virtual IEnumerator Routinue()
     {
@@ -36,7 +35,7 @@ public class LevelStarter : Singleton<LevelStarter>
         // 发送游戏开始的事件
         OnStart?.Invoke();
     }
-    // 需要在start里面新建一个携程去处理相关的逻辑
+    
     protected void Start()
     {
         StartCoroutine(Routinue());

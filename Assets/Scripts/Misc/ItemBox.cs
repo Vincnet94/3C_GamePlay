@@ -13,15 +13,14 @@ public class ItemBox : MonoBehaviour, IEntityContact // 要继承实体接触的
     public Material emptyItemBoxMaterial; 
     public Collectable[] collectables;      // 可收集物列表，在Unity中我们制作预制体的时候可以往里面添加各种道具装在箱子里
     
-    protected int m_index;                  // collectables 的索引
-    protected BoxCollider m_collider;
-    protected Vector3 m_initializeScale;
-    protected bool m_enabled = true;        // 标记箱子能否被顶
-    
     [Space(15)]
     public UnityEvent onCollect;
     public UnityEvent onDisable;
 
+    protected int m_index;                  // collectables 的索引
+    protected BoxCollider m_collider;
+    protected Vector3 m_initializeScale;
+    protected bool m_enabled = true;        // 标记箱子能否被顶
     
     // 看看如何初始化可收集物
     protected virtual void InitializeCollectables()
@@ -43,35 +42,6 @@ public class ItemBox : MonoBehaviour, IEntityContact // 要继承实体接触的
         }
     }
     
-    // 开始
-    protected void Start()
-    {
-        // 获取到脚本挂载对象身上的BoxCollider
-        m_collider = GetComponent<BoxCollider>();
-        // 记录初始化的大小
-        m_initializeScale = transform.localScale;
-        
-        // 初始化可收集物
-        InitializeCollectables();
-    }
-
-    
-    // 再来看这个函数，它是继承接口后实现的函数，在实体发生了接触的时候要做什么
-    public void OnEntityContact(Entity entity)
-    {
-        // 首先判断这个接触ItemBox的实体是不是玩家，是玩家才能弹出金币
-        if (entity is Player player) 
-        {
-            // 玩家必须从下面跳起来顶这个box才行，所以向上的速度必须大于0，并且接触的地方是箱子的底部。
-            // 这里按照课程的代码去写会有bug，如果起跳碰到箱子边缘，会一次触发多个金币，我这里改为必须是玩家的头顶碰到箱子的底部，就不会有这个bug了，
-            // 原因是跳太高
-            if (entity.velocity.y > 0 && entity.position.y + entity.height * 0.5f <= m_collider.bounds.min.y)
-            { 
-                // 那就进行金币的收集
-                Collect(player);
-            }
-        }
-    }
     // 收集
     public virtual void Collect(Player player)
     {
@@ -107,6 +77,7 @@ public class ItemBox : MonoBehaviour, IEntityContact // 要继承实体接触的
             }
         }
     }
+    
     // 让箱子不能再被使用了
     public virtual void Disable()
     {
@@ -119,5 +90,33 @@ public class ItemBox : MonoBehaviour, IEntityContact // 要继承实体接触的
             // 箱子失效有没有事件？有就发送
             onDisable?.Invoke();
         }
+    }
+    
+    // 再来看这个函数，它是继承接口后实现的函数，在实体发生了接触的时候要做什么
+    public void OnEntityContact(Entity entity)
+    {
+        // 首先判断这个接触ItemBox的实体是不是玩家，是玩家才能弹出金币
+        if (entity is Player player) 
+        {
+            // 玩家必须从下面跳起来顶这个box才行，所以向上的速度必须大于0，并且接触的地方是箱子的底部。
+            // 这里按照课程的代码去写会有bug，如果起跳碰到箱子边缘，会一次触发多个金币，我这里改为必须是玩家的头顶碰到箱子的底部，就不会有这个bug了，
+            // 原因是跳太高
+            if (entity.velocity.y > 0 && entity.position.y + entity.height * 0.5f <= m_collider.bounds.min.y)
+            { 
+                // 那就进行金币的收集
+                Collect(player);
+            }
+        }
+    }
+    
+    protected void Start()
+    {
+        // 获取到脚本挂载对象身上的BoxCollider
+        m_collider = GetComponent<BoxCollider>();
+        // 记录初始化的大小
+        m_initializeScale = transform.localScale;
+        
+        // 初始化可收集物
+        InitializeCollectables();
     }
 }

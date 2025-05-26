@@ -11,6 +11,7 @@ public class Portal : MonoBehaviour
     
     protected Collider m_collider;
     protected AudioSource m_audio;
+    
     protected PlayerCamera m_camera;
 
     public Vector3 position => transform.position;

@@ -46,14 +46,6 @@ public class Glider : MonoBehaviour
         transform.localScale = Vector3.zero;
     }
 
-    protected void Start()
-    {
-        InitializePlayer();
-        InitializeAudio();
-        InitializeCallbacks();
-        InitializeGlider();
-    }
-
     protected virtual void ShowGlider()
     {
         // 打开滑翔伞，用携程来实现动画，不然会卡住
@@ -101,5 +93,13 @@ public class Glider : MonoBehaviour
         }
 
         transform.localScale = toScale;
+    }
+    
+    protected void Start()
+    {
+        InitializePlayer();
+        InitializeAudio();
+        InitializeCallbacks();
+        InitializeGlider();
     }
 }

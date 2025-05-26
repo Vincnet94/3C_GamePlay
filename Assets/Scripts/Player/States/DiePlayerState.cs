@@ -4,9 +4,13 @@ using UnityEngine;
 
 public class DiePlayerState : PlayerState
 {
-    protected override void OnEnter(Player entity){}
+    protected override void OnEnter(Player entity)
+    {
+    }
 
-    protected override void OnExit(Player entity){}
+    protected override void OnExit(Player entity)
+    {
+    }
 
     protected override void OnStep(Player entity)
     {
@@ -18,5 +22,7 @@ public class DiePlayerState : PlayerState
         entity.SnapToGround();
     }
 
-    protected override void OnContact(Player entity, Collider other){}
+    protected override void OnContact(Player entity, Collider other)
+    {
+    }
 }

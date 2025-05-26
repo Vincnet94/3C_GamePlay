@@ -5,17 +5,17 @@ using UnityEngine.Events;
 
 public class LevelPauser : Singleton<LevelPauser>
 {
-    // 这个时候能不能暂停
-    public bool canPause { get; set; }
-    // 是否已经暂停了
-    public bool isPaused { get; protected set; }
+    // 暂停时和恢复时发送的事件
+    public UnityEvent OnPause;
+    public UnityEvent OnResume;
     
     // 暂停时弹出的暂停界面是哪一个，在Unity里面拖给他
     public UIAnimator pauseScreen;
     
-    // 暂停时和恢复时发送的事件
-    public UnityEvent OnPause;
-    public UnityEvent OnResume;
+    // 这个时候能不能暂停
+    public bool canPause { get; set; }
+    // 是否已经暂停了
+    public bool isPaused { get; protected set; }
     
     // 暂停操作
     public virtual void Pause(bool value)
