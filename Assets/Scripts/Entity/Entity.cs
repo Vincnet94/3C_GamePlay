@@ -148,6 +148,7 @@ public abstract class Entity : MonoBehaviour
 
 
 // 搞泛型就是为了方便之后的 Player 类和一个 Monster 类，它们都继承自 Entity<Player> 和 Entity<Monster>
+// Unity 不允许泛型类继承 MonoBehaviour
 public abstract class Entity<T> : Entity where T : Entity<T>
 {
     public EntityStateManager<T> states { get; protected set; } // 我们需要当前的状态，才能执行它，所以在物体中要保存它都有什么状态。
@@ -511,15 +512,15 @@ public abstract class Entity<T> : Entity where T : Entity<T>
         }
     }
     
-    public virtual void FaceDirection(Vector3 direction, float degreesPerSpeed)
+    public virtual void FaceDirection(Vector3 direction, float degrees)
     {
         // 如果侧向速度不为0
         if (direction.sqrMagnitude > 0)
         {
             // 获取当前的朝向，注意这里是四元数
             var rotation = transform.rotation;
-            // 我们要让他平滑的转动，那就要算出每帧的转动角度，这里用转动速度 * 每帧时间（单位：秒）
-            var rotationDelta = degreesPerSpeed * Time.deltaTime;
+            // 我们要让他平滑的转动，那就要算出每帧的转动角度，这里用转动角度 * 每帧时间（单位：秒） = 角速度
+            var rotationDelta = degrees * Time.deltaTime;
             // 目标方向就是我们侧向速度的方向，因为平滑转动要随着侧向速度的改变而改变，所以让他绕y轴正方向进行旋转。
             var target = Quaternion.LookRotation(direction, Vector3.up);
             

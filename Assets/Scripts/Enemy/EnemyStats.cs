@@ -2,12 +2,13 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+[CreateAssetMenu(fileName = "NewEnemyStats", menuName = "ScriptableObject/New Enemy Stats")]
 public class EnemyStats : EntityStats<EnemyStats>
 {
     [Header("General Stats")]
     public float gravity = 35f;         // 重力
     public float snapForce = 15f;       // 敌人在地面时受到的向下吸附力
-    public float rotationSpeed = 970f;  // 旋转速度
+    public float rotationSpeed = 970f;  // 旋转角度
     public float deceleration = 28f;    // 敌人停止移动时的减速度
     public float friction = 16f;        // 摩擦力
     public float turningDrag = 28f;     // 转向阻力

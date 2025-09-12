@@ -95,7 +95,7 @@ public class PlayerParticles : MonoBehaviour
         m_player = GetComponent<Player>();
         m_player.entityEvents.OnGroundEnter.AddListener(HandleLandParticle);
         m_player.playerEvents.OnHurt.AddListener(HandleHurtParticle);
-        m_player.playerEvents.OnDashStarted.AddListener(HandleDashParticle);
+        m_player.playerEvents.OnDashStart.AddListener(HandleDashParticle);
         m_player.playerEvents.OnDashEnd.AddListener(() => Stop(speedTrails, true));
     }
 

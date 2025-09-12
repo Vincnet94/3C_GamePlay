@@ -11,7 +11,7 @@ public class PlayerStats : EntityStats<PlayerStats>
     
     [Header("General Stats")]
     public float pushForce = 4f;            // 推力
-    public float rotationSpeed = 970f;      // 旋转速度
+    public float rotationDegree = 970f;     // 旋转速度
     public float gravity = 38f;             // 玩家未接地但向上移动时所受的向下作用力
     public float gravityTopSpeed = 50f;     // 玩家下落时的最大速度
     public float fallGravity = 65f;         // 玩家未接地且向下移动时所受的向下作用力
@@ -116,7 +116,7 @@ public class PlayerStats : EntityStats<PlayerStats>
     
     [Header("Swimming Stats")] 
     public float waterConversion = 0.35f;       // 水中速度转换系数
-    public float waterRotationSpeed = 360f;     // 游泳时的旋转速度
+    public float waterRotationdDegree = 360f;     // 游泳时的旋转角度
     public float waterUpwardForce = 8f;     // 玩家在水下时施加的向上的力
     public float waterJumpHeight = 15f;     // 玩家从水中跳跃时施加的力
     public float waterTurningDrag = 2.5f;   // 水中转向阻力

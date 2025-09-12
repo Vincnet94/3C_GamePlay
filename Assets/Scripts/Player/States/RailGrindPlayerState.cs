@@ -148,7 +148,7 @@ public class RailGrindPlayerState : PlayerState
             // 重置冲刺冷却时间，然后冲刺，就是加上冲刺所得的速度
             m_lastDashTime = Time.time;
             m_speed = player.stats.current.grindDashForce;
-            player.playerEvents.OnDashStarted?.Invoke();
+            player.playerEvents.OnDashStart?.Invoke();
         }
     }
 }

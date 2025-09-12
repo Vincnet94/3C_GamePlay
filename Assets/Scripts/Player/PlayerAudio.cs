@@ -45,12 +45,12 @@ public class PlayerAudio : MonoBehaviour
         m_player.playerEvents.OnJump.AddListener(() => PlayRandom(jump));
         m_player.playerEvents.OnHurt.AddListener(() => PlayRandom(hurt));
         m_player.playerEvents.OnThrow.AddListener(() => Play(drop, false));
-        m_player.playerEvents.OnStompStarted.AddListener(() => Play(stompSpin, false));
+        m_player.playerEvents.OnStompStart.AddListener(() => Play(stompSpin, false));
         m_player.playerEvents.OnStompLanding.AddListener(() => Play(stompLanding));
         m_player.playerEvents.OnLedgeGrabbed.AddListener(() => Play(ledgeGrabbing, false));
         m_player.playerEvents.OnLedgeClimbing.AddListener(() => PlayRandom(lift));
         m_player.playerEvents.OnBackflip.AddListener(() => PlayRandom(maneuver));
-        m_player.playerEvents.OnDashStarted.AddListener(() => Play(dash));
+        m_player.playerEvents.OnDashStart.AddListener(() => Play(dash));
         m_player.entityEvents.OnRailExit.AddListener(() => grindAudio?.Stop());
         
         m_player.playerEvents.OnPickUp.AddListener(() =>

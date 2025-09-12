@@ -65,7 +65,7 @@ public class Player : Entity<Player>
     public virtual void WaterFaceDirection(Vector3 direction)
     {
         // 按水里系数减速
-        FaceDirection(direction, stats.current.waterRotationSpeed);
+        FaceDirection(direction, stats.current.waterRotationdDegree);
     }
     
     public virtual void EnterWater(Collider water)
@@ -123,7 +123,7 @@ public class Player : Entity<Player>
     public virtual void FaceDirectionSmooth(Vector3 direction)
     { 
         // 要注意这个direction实际上是lateralVelocity
-        FaceDirection(direction, stats.current.rotationSpeed);
+        FaceDirection(direction, stats.current.rotationDegree);
     }
     
     public virtual void Decelerate()

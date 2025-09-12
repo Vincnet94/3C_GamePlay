@@ -51,6 +51,7 @@
     <Compile Include="Assets\Scripts\Player\States\WallDragPlayerState.cs" />
     <Compile Include="Assets\Scripts\Player\States\GlidingPlayerState.cs" />
     <Compile Include="Assets\Scripts\Misc\CheckPoint.cs" />
+    <Compile Include="Assets\Scripts\Misc\Pole.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerParticles.cs" />
     <Compile Include="Assets\Scripts\Misc\Panel.cs" />
     <Compile Include="Assets\Scripts\Entity\EntityStatsManager.cs" />
@@ -70,6 +71,7 @@
     <Compile Include="Assets\Scripts\Enemy\States\WaypointEnemyState.cs" />
     <Compile Include="Assets\Scripts\Misc\Mover.cs" />
     <Compile Include="Assets\Scripts\Level\LevelRespawner.cs" />
+    <Compile Include="Assets\Scripts\Player\States\PoleClimbingPlayerState.cs" />
     <Compile Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Shared\Scripts\PlayerMove.cs" />
     <Compile Include="Assets\Scripts\Misc\Volume.cs" />
     <Compile Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\Scripting\ScriptingExample.cs" />
@@ -177,8 +179,6 @@
     <Compile Include="Assets\Scripts\Player\States\SwimPlayerState.cs" />
     <Compile Include="Assets\Scripts\Entity\EntityVolumeEffect.cs" />
     <Compile Include="Assets\Scripts\Misc\Health.cs" />
-    <Compile Include="Assets\Scripts\Player\States\PoleClimbingPlayerState.cs" />
-    <Compile Include="Assets\Scripts\Misc\Pole.cs" />
     <None Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\UXML\PaintUI.uxml" />
     <None Include="Assets\Samples\Splines\2.5.2\Spline Examples (requires Shader Graph package)\Shader\InterpolateSpline.compute" />
     <None Include="Assets\Samples\Cinemachine\2.8.9\Cinemachine Example Scenes\Scenes\FadeOutNearbyObjects\FadeOut.shader" />

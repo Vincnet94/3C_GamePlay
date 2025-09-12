@@ -29,7 +29,7 @@ public class PlayerEventListener : MonoBehaviour
         player.playerEvents.OnSpin.AddListener(() => events.OnSpin.Invoke());
         player.playerEvents.OnPickUp.AddListener(() => events.OnPickUp.Invoke());
         player.playerEvents.OnThrow.AddListener(() => events.OnThrow.Invoke());
-        player.playerEvents.OnStompStarted.AddListener(() => events.OnStompStarted.Invoke());
+        player.playerEvents.OnStompStart.AddListener(() => events.OnStompStart.Invoke());
         player.playerEvents.OnStompLanding.AddListener(() => events.OnStompLanding.Invoke());
         player.playerEvents.OnLedgeGrabbed.AddListener(() => events.OnLedgeGrabbed.Invoke());
         player.playerEvents.OnLedgeClimbing.AddListener(() => events.OnLedgeClimbing.Invoke());
@@ -37,7 +37,7 @@ public class PlayerEventListener : MonoBehaviour
         player.playerEvents.OnBackflip.AddListener(() => events.OnBackflip.Invoke());
         player.playerEvents.OnGlidingStart.AddListener(() => events.OnGlidingStart.Invoke());
         player.playerEvents.OnGlidingStop.AddListener(() => events.OnGlidingStop.Invoke());
-        player.playerEvents.OnDashStarted.AddListener(() => events.OnDashStarted.Invoke());
+        player.playerEvents.OnDashStart.AddListener(() => events.OnDashStart.Invoke());
         player.playerEvents.OnDashEnd.AddListener(() => events.OnDashEnd.Invoke());
     }
 

@@ -10,7 +10,7 @@ public class DashPlayerState : PlayerState
         entity.verticalVelocity = Vector3.zero;
         // 给玩家向前的冲刺速度
         entity.lateralVelocity = entity.transform.forward * entity.stats.current.dashForce;
-        entity.playerEvents.OnDashStarted?.Invoke();
+        entity.playerEvents.OnDashStart?.Invoke();
     }
 
     protected override void OnExit(Player entity)

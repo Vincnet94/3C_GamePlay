@@ -187,6 +187,7 @@ public class PlayerInputManager : MonoBehaviour
     
     protected virtual void Start()
     {
+        // 基于tag 查找 Camera 组件，类似 GameObject.FindWithTag
         m_camera = Camera.main;
         // 先要激活才能用，硬性规定
         actions.Enable();

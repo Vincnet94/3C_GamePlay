@@ -22,7 +22,7 @@ public class StompPlayerState : PlayerState
         // 玩家在重击状态时，先把垂直速度设置为0
         entity.velocity = Vector3.zero;
         // 我们很久以前写了一大堆事件，那么现在重击要开始了，发送事件
-        entity.playerEvents.OnStompStarted?.Invoke();
+        entity.playerEvents.OnStompStart?.Invoke();
     }
 
     protected override void OnExit(Player entity)
